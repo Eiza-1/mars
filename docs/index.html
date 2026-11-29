@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MARS for Claude Code</title>
+<meta name="description" content="MARS is a Claude Code skill that keeps secrets, internal files, and AI signatures out of your repo, and makes Claude commit, revert, and deploy like a senior engineer.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23B7782A'/%3E%3Cpath d='M3.5 19.5a13 13 0 0 0 25 0' fill='%233E5F8A'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --haze: #E6EBEF;
+  --surface: #F6F8F9;
+  --ink: #16233A;
+  --muted: #4F5C72;
+  --dust: #9A6220;
+  --dust-soft: #E9D3B3;
+  --sky: #3E5F8A;
+  --oxide: #A3392B;
+  --rule: #C3CCD6;
+  --term: #16233A;
+  --term-ink: #DCE4EE;
+  --term-dim: #8C9BB2;
+  --term-good: #E0A55A;
+  --term-bad: #F08C7C;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --haze: #0E1828;
+    --surface: #15223A;
+    --ink: #E4E9EF;
+    --muted: #A3B0C4;
+    --dust: #E0A55A;
+    --dust-soft: #3A3022;
+    --sky: #8FB0DA;
+    --oxide: #F08C7C;
+    --rule: #2B3B57;
+    --term: #0A1220;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --haze: #0E1828;
+  --surface: #15223A;
+  --ink: #E4E9EF;
+  --muted: #A3B0C4;
+  --dust: #E0A55A;
+  --dust-soft: #3A3022;
+  --sky: #8FB0DA;
+  --oxide: #F08C7C;
+  --rule: #2B3B57;
+  --term: #0A1220;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--haze);
+  color: var(--ink);
+  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  font-optical-sizing: auto;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+a { color: inherit; text-decoration-color: var(--dust); text-underline-offset: 0.2em; }
+a:hover { color: var(--dust); }
+:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; border-radius: 4px; }
+code, pre, .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+@media (min-width: 720px) { .wrap { padding: 0 32px; } }
+
+/* Header */
+.top { display: flex; align-items: center; justify-content: space-between; padding-top: 20px; padding-bottom: 20px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.2rem; letter-spacing: 0.02em; text-decoration: none; }
+.brand svg { width: 28px; height: 28px; }
+.top nav { display: flex; gap: 20px; font-size: 0.95rem; }
+.top nav a { text-decoration: none; color: var(--muted); }
+.top nav a:hover { color: var(--ink); }
+
+/* Hero */
+.hero { padding-top: 56px; padding-bottom: 40px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; }
+.hero > *, .cmd > *, .logs > *, .scan > *, .rule > * { min-width: 0; }
+.hero h1 {
+  font-size: clamp(2.6rem, 7.4vw, 5.6rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  font-weight: 800;
+  margin: 0;
+  max-width: 13ch;
+}
+.hero .lede { font-size: 1.2rem; color: var(--muted); max-width: 58ch; margin: 22px 0 0; }
+.horizon { position: relative; height: 120px; overflow: hidden; margin-top: -8px; }
+.horizon .sun {
+  position: absolute; left: 50%; bottom: -380px; width: 760px; height: 760px; margin-left: -380px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, var(--dust-soft), transparent 62%);
+}
+.horizon .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--rule); }
+
+/* Install panel */
+.install { background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; overflow: hidden; }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px; border-bottom: 1px solid var(--rule); }
+.tabs button {
+  font: inherit; font-size: 0.95rem; color: var(--muted); background: none; border: 0;
+  padding: 8px 14px; border-radius: 8px; cursor: pointer;
+}
+.tabs button[aria-selected="true"] { background: var(--haze); color: var(--ink); font-weight: 700; }
+.tabs button:hover { color: var(--ink); }
+.panel { padding: 8px 0; }
+.panel[hidden] { display: none; }
+.cmd { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 14px 18px; }
+.cmd + .cmd { border-top: 1px dashed var(--rule); }
+@media (min-width: 820px) { .cmd { grid-template-columns: 11rem minmax(0, 1fr) auto; align-items: center; gap: 16px; } }
+.cmd .what { font-weight: 700; }
+.cmd .what small { display: block; font-weight: 400; color: var(--muted); font-size: 0.85rem; }
+.cmd pre {
+  margin: 0; font-size: 0.86rem; overflow-x: auto; white-space: pre; padding: 10px 12px;
+  background: var(--haze); border-radius: 8px; color: var(--ink);
+}
+.copy {
+  font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer;
+  border: 1px solid var(--ink); background: var(--ink); color: var(--surface);
+  border-radius: 8px; padding: 8px 14px; justify-self: start; min-width: 5.5rem;
+}
+.copy:hover { background: var(--dust); border-color: var(--dust); color: #fff; }
+.note { padding: 12px 18px 16px; color: var(--muted); font-size: 0.92rem; border-top: 1px solid var(--rule); }
+.note code { font-size: 0.85em; }
+
+/* Sections */
+section { padding-top: 72px; padding-bottom: 72px; }
+h2 { font-size: clamp(1.8rem, 4vw, 2.7rem); line-height: 1.05; letter-spacing: -0.025em; margin: 0 0 14px; font-weight: 800; max-width: 22ch; }
+.sub { color: var(--muted); max-width: 62ch; margin: 0 0 36px; }
+
+/* Before / after logs */
+.logs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+@media (min-width: 900px) { .logs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.log { background: var(--term); color: var(--term-ink); border-radius: 14px; padding: 18px 20px 22px; font-size: 0.86rem; line-height: 1.7; overflow-x: auto; }
+.log h3 { font-family: "Bricolage Grotesque", sans-serif; font-size: 1rem; margin: 0 0 12px; color: var(--term-dim); font-weight: 500; }
+.log h3 strong { color: var(--term-ink); font-weight: 700; }
+.log pre { margin: 0; white-space: pre; }
+.log .sha { color: var(--term-dim); }
+.log .bad { color: var(--term-bad); }
+.log .good { color: var(--term-good); }
+.log .dim { color: var(--term-dim); }
+
+/* Rules */
+.rules { display: grid; gap: 0; border-top: 1px solid var(--rule); }
+.rule { display: grid; gap: 6px; padding: 20px 0; border-bottom: 1px solid var(--rule); }
+@media (min-width: 820px) { .rule { grid-template-columns: 17rem 1fr; gap: 32px; } }
+.rule h3 { margin: 0; font-size: 1.15rem; font-weight: 700; }
+.rule p { margin: 0; color: var(--muted); max-width: 64ch; }
+
+/* Scanner */
+.scan { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: start; }
+@media (min-width: 900px) { .scan { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
+.scan ul { margin: 0; padding-left: 1.1em; color: var(--muted); }
+.scan li + li { margin-top: 6px; }
+.scan li strong { color: var(--ink); }
+
+/* Steps */
+.steps { display: grid; gap: 28px; counter-reset: step; }
+@media (min-width: 900px) { .steps { grid-template-columns: repeat(3, 1fr); } }
+.step { border-top: 3px solid var(--dust); padding-top: 16px; }
+.step h3 { margin: 0 0 8px; font-size: 1.15rem; }
+.step h3::before { counter-increment: step; content: counter(step) ". "; color: var(--dust); }
+.step p { margin: 0; color: var(--muted); }
+.step code { font-size: 0.88em; background: var(--surface); padding: 1px 5px; border-radius: 4px; color: var(--ink); }
+
+footer { border-top: 1px solid var(--rule); padding: 32px 0 48px; color: var(--muted); font-size: 0.92rem; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: space-between; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .horizon .sun { animation: rise 1.6s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes rise { from { transform: translateY(70px); opacity: 0; } to { transform: none; opacity: 1; } }
+}
+</style>
+</head>
+<body>
+
+<header class="wrap top">
+  <a class="brand" href="#">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="#B7782A"/><path d="M3.5 19.5a13 13 0 0 0 25 0" fill="#3E5F8A"/></svg>
+    MARS
+  </a>
+  <nav aria-label="Main">
+    <a href="#install">Install</a>
+    <a href="#rules">Rules</a>
+    <a href="https://github.com/Eiza-1/mars">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div>
+      <h1>Claude Code that works like a careful contractor.</h1>
+      <p class="lede">MARS is a skill for Claude Code. It keeps secrets, internal notes, and AI signatures out of your repo, keeps diffs small, writes commits a reviewer can trust, and checks the build and deploy before calling anything done.</p>
+    </div>
+
+    <div class="install" id="install">
+      <div class="tabs" role="tablist" aria-label="Your system">
+        <button role="tab" id="tab-unix" aria-controls="panel-unix" aria-selected="true">macOS and Linux</button>
+        <button role="tab" id="tab-ps" aria-controls="panel-ps" aria-selected="false" tabindex="-1">Windows PowerShell</button>
+        <button role="tab" id="tab-gitbash" aria-controls="panel-gitbash" aria-selected="false" tabindex="-1">Windows Git Bash</button>
+      </div>
+      <div class="panel" id="panel-unix" role="tabpanel" aria-labelledby="tab-unix" data-shell="sh"></div>
+      <div class="panel" id="panel-ps" role="tabpanel" aria-labelledby="tab-ps" data-shell="ps" hidden></div>
+      <div class="panel" id="panel-gitbash" role="tabpanel" aria-labelledby="tab-gitbash" data-shell="sh" hidden></div>
+      <p class="note">Installs to <code>~/.claude/skills/mars</code>, or <code>$CLAUDE_CONFIG_DIR/skills/mars</code> if you set that variable. Want to read the script first? <a href="https://github.com/Eiza-1/mars/blob/main/install.sh">install.sh</a> and <a href="https://github.com/Eiza-1/mars/blob/main/install.ps1">install.ps1</a> are short.</p>
+    </div>
+  </div>
+
+  <div class="horizon" aria-hidden="true"><div class="sun"></div><div class="ground"></div></div>
+
+  <section>
+    <div class="wrap">
+      <h2>Your history is a deliverable</h2>
+      <p class="sub">Clients, reviewers, and future teammates read your git log. Here is the same week of work, with and without MARS.</p>
+      <div class="logs">
+        <div class="log">
+          <h3><strong>Without MARS</strong>, git log --stat</h3>
+<pre><span class="sha">a91f3c2</span> <span class="bad">update files</span>
+        <span class="bad">Co-Authored-By: Claude &lt;noreply@anthropic.com&gt;</span>
+<span class="dim">  .env                     |  3 +</span>
+<span class="dim">  .impeccable/state.json   | 88 +</span>
+<span class="dim">  NOTES.md                 | 41 +</span>
+
+<span class="sha">7be0d14</span> <span class="bad">fix bug</span>
+<span class="dim">  src/auth.ts              | 12 +-</span>
+<span class="dim">  src/auth.test.ts         |  4 -</span>   <span class="bad">assertions removed</span>
+
+<span class="sha">3c55e9a</span> <span class="bad">WIP</span>
+<span class="dim">  README.md                |  9 +</span>   <span class="bad">"before launch, please confirm"</span>
+<span class="dim">  scratch-test.js          | 30 +</span></pre>
+        </div>
+        <div class="log">
+          <h3><strong>With MARS</strong>, git log --stat</h3>
+<pre><span class="sha">e4d2a10</span> <span class="good">fix(auth): prevent race condition on token refresh</span>
+
+    Two tabs refreshing at once could both write a token,
+    and the older one won. Refresh now takes a lock; the
+    tradeoff is one extra round trip on cold start.
+<span class="dim">  src/auth.ts              | 12 +-</span>
+<span class="dim">  src/auth.test.ts         | 18 +</span>
+
+<span class="sha">91b7c3f</span> <span class="good">feat(checkout): add saved card selection</span>
+<span class="dim">  src/checkout/Cards.tsx   | 64 +</span>
+
+<span class="sha">0c6f2e8</span> <span class="good">chore(repo): ignore design-tool state and notes</span>
+<span class="dim">  .gitignore               |  4 +</span></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="rules">
+    <div class="wrap">
+      <h2>What MARS holds Claude to</h2>
+      <p class="sub">Brainstorming stays open and ambitious. The rules apply the moment Claude writes, edits, audits, or commits code.</p>
+      <div class="rules">
+        <div class="rule"><h3>Repo rules come first</h3><p>Follows CLAUDE.md, AGENTS.md, cursor rules, and linter configs. When your request conflicts with one, Claude says so and asks instead of picking a side quietly.</p></div>
+        <div class="rule"><h3>Plan, then a small diff</h3><p>States goal, scope, and assumptions before non-trivial work. Touches only the lines the task needs, edits before it creates, and offers labeled options when something is ambiguous.</p></div>
+        <div class="rule"><h3>Code that reads like yours</h3><p>Matches your naming and style. Comments explain why, not what. No commented-out code, no TODO stubs, no type or lint suppressions, no filler words in copy.</p></div>
+        <div class="rule"><h3>Simple architecture</h3><p>Reuses what exists, skips single-use abstractions, sticks to your package manager and lockfile, and fixes root causes instead of patching around them.</p></div>
+        <div class="rule"><h3>Proof, not claims</h3><p>Reproduces bugs with a failing test first, never weakens assertions to get green, and shows the real build, typecheck, or test output before saying it works.</p></div>
+        <div class="rule"><h3>Nothing private ships</h3><p>Runs a scanner before every commit, keeps briefs, design-tool state, and raw media out, never prints secrets, and tells you to rotate any key that was ever exposed.</p></div>
+        <div class="rule"><h3>No AI signatures</h3><p>No Co-Authored-By trailers, no "Generated with" footers, no badges. Your commits carry your name.</p></div>
+        <div class="rule"><h3>Git you can undo</h3><p>Conventional Commits with a body that explains why. Atomic changes, <code>git revert</code> on shared branches, a backup branch and <code>--force-with-lease</code> before any rewrite, and no commit or push unless you ask.</p></div>
+        <div class="rule"><h3>Shipped means deployed</h3><p>Checks the pipeline and the live URL after a push, and warns you before making a repo private that GitHub Pages on a free plan will go down.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap scan">
+      <div>
+        <h2>A scanner before every commit</h2>
+        <p class="sub">MARS ships with <code>preflight.sh</code>. Claude runs it on staged files and reviews what it finds. You can run it yourself or use it as a pre-commit hook; it exits 1 when something is flagged.</p>
+        <ul>
+          <li><strong>Private paths</strong>: <code>.env</code>, keys, design-tool folders, briefs, invoices, backups.</li>
+          <li><strong>Secrets in content</strong>: AWS, GitHub, Stripe, Slack, OpenAI-style, and Google keys. Reported as file and line only.</li>
+          <li><strong>Machine paths</strong> such as home directories baked into code.</li>
+          <li><strong>Files over 5 MB</strong> and <strong>internal notes in READMEs</strong>.</li>
+        </ul>
+      </div>
+      <div class="log">
+        <h3><strong>Terminal</strong></h3>
+<pre><span class="dim">$</span> bash ~/.claude/skills/mars/scripts/preflight.sh
+MARS preflight: checking 6 staged files
+  <span class="bad">[private-path]</span> .env
+  <span class="bad">[private-path]</span> .impeccable/state.json
+  <span class="bad">[content]</span> src/config.ts:14
+  <span class="bad">[readme-internal]</span> README.md:22
+MARS: review the items above. Keep private ones
+out (.gitignore + git rm --cached).
+<span class="dim">$</span> echo $?
+1</pre>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>After you install</h2>
+      <div class="steps">
+        <div class="step"><h3>Start a new session</h3><p>Open Claude Code in any project. The skill loads from <code>~/.claude/skills/mars</code> on startup.</p></div>
+        <div class="step"><h3>Work as usual</h3><p>MARS turns on when Claude writes code, commits, pushes, or deploys. Type <code>/mars</code> to call it directly, or ask "check the repo for private stuff".</p></div>
+        <div class="step"><h3>Keep it current</h3><p>Run the check command above now and then. Updating replaces the skill files in place and keeps nothing else.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>MARS is open source under the MIT licence.</span>
+    <span><a href="https://github.com/Eiza-1/mars">Source on GitHub</a> &nbsp; <a href="https://github.com/Eiza-1/mars/issues">Report an issue</a></span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var sh = "https://raw.githubusercontent.com/Eiza-1/mars/main/install.sh";
+  var ps = "https://raw.githubusercontent.com/Eiza-1/mars/main/install.ps1";
+  var block = "& ([scriptblock]::Create((irm " + ps + "))) ";
+  var commands = {
+    sh: [
+      ["Install", "First time", "curl -fsSL " + sh + " | bash"],
+      ["Check for updates", "Compares versions", "curl -fsSL " + sh + " | bash -s -- --check"],
+      ["Update", "Replaces skill files", "curl -fsSL " + sh + " | bash -s -- --update"],
+      ["Uninstall", "Removes the skill folder", "curl -fsSL " + sh + " | bash -s -- --uninstall"]
+    ],
+    ps: [
+      ["Install", "First time", "irm " + ps + " | iex"],
+      ["Check for updates", "Compares versions", block + "-Check"],
+      ["Update", "Replaces skill files", block + "-Update"],
+      ["Uninstall", "Removes the skill folder", block + "-Uninstall"]
+    ]
+  };
+
+  document.querySelectorAll(".panel").forEach(function (panel) {
+    commands[panel.dataset.shell].forEach(function (c) {
+      var row = document.createElement("div");
+      row.className = "cmd";
+      var what = document.createElement("div");
+      what.className = "what";
+      what.textContent = c[0];
+      var small = document.createElement("small");
+      small.textContent = c[1];
+      what.appendChild(small);
+      var pre = document.createElement("pre");
+      pre.textContent = c[2];
+      var btn = document.createElement("button");
+      btn.className = "copy";
+      btn.type = "button";
+      btn.textContent = "Copy";
+      btn.setAttribute("aria-label", "Copy " + c[0].toLowerCase() + " command");
+      btn.addEventListener("click", function () {
+        navigator.clipboard.writeText(c[2]).then(function () {
+          btn.textContent = "Copied";
+          setTimeout(function () { btn.textContent = "Copy"; }, 1600);
+        }, function () {
+          btn.textContent = "Select and copy";
+        });
+      });
+      row.append(what, pre, btn);
+      panel.appendChild(row);
+    });
+  });
+
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  function select(tab) {
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.setAttribute("aria-selected", on);
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+    });
+    tab.focus();
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener("click", function () { select(t); });
+    t.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight") select(tabs[(i + 1) % tabs.length]);
+      if (e.key === "ArrowLeft") select(tabs[(i - 1 + tabs.length) % tabs.length]);
+    });
+  });
+
+  if (/Win/.test(navigator.platform || navigator.userAgent)) {
+    var p = tabs[1];
+    tabs.forEach(function (t) {
+      var on = t === p;
+      t.setAttribute("aria-selected", on);
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+    });
+  }
+})();
+</script>
+</body>
+</html>
