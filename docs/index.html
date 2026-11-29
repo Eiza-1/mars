@@ -67,10 +67,10 @@ code, pre { font-family: "JetBrains Mono", ui-monospace, monospace; }
 .tex { display: block; width: 100%; height: 100%; }
 
 /* Frame: the light canvas the hero sits on */
-.frame { background: var(--mist); border-radius: 0 0 var(--radius-xl) var(--radius-xl); overflow: hidden; }
+.frame { padding-top: 8px; background: var(--mist); border-radius: 0 0 var(--radius-xl) var(--radius-xl); overflow: hidden; }
 
 /* Nav */
-.nav { display: grid; grid-template-columns: 1fr auto; align-items: center; padding-top: 22px; padding-bottom: 22px; position: relative; z-index: 3; }
+.nav { display: grid; grid-template-columns: 1fr auto; align-items: center; padding-top: 14px; padding-bottom: 22px; position: relative; z-index: 3; }
 @media (min-width: 900px) { .nav { grid-template-columns: 1fr auto 1fr; } }
 .wordmark { font-family: "Urbanist", sans-serif; font-weight: 700; font-size: 1.4rem; letter-spacing: -0.02em; text-decoration: none; }
 .wordmark span { color: var(--rust); }
@@ -85,9 +85,8 @@ code, pre { font-family: "JetBrains Mono", ui-monospace, monospace; }
 /* Hero */
 .hero { position: relative; padding-bottom: 32px; display: flex; flex-direction: column; }
 .ghost-word {
-  position: absolute; left: 50%; top: 10px; transform: translateX(-50%);
-  font-family: "Urbanist", sans-serif; font-weight: 500; font-size: clamp(9rem, 30vw, 27rem); line-height: 0.8;
-  letter-spacing: -0.04em; color: #E3E1E1; user-select: none; pointer-events: none; white-space: nowrap; z-index: 0;
+  position: absolute; left: 50%; top: 0; transform: translateX(-50%);
+  width: min(1000px, 100%); height: auto; overflow: visible; user-select: none; pointer-events: none; z-index: 0;
 }
 .planet-wrap { position: relative; z-index: 1; width: min(480px, 112%); margin: -24px auto -36px; pointer-events: none; }
 .planet-wrap svg { width: 100%; height: auto; display: block; overflow: visible; }
@@ -113,7 +112,7 @@ code, pre { font-family: "JetBrains Mono", ui-monospace, monospace; }
 .statement { display: grid; gap: 28px; padding-top: 110px; padding-bottom: 60px; }
 @media (min-width: 1000px) { .statement { grid-template-columns: 1fr 2.6fr; } }
 .statement h2 { margin: 0; font-size: clamp(1.9rem, 4.2vw, 3.5rem); line-height: 1.12; font-weight: 500; }
-.statement h2 .muted { color: #737373; }
+.statement h2 .muted { color: #666666; }
 .chip { display: inline-block; width: 2.2em; height: 0.82em; border-radius: 999px; overflow: hidden; vertical-align: 0.02em; margin: 0 0.12em; }
 .chip svg { width: 100%; height: 100%; display: block; }
 .statement .note { margin: 26px 0 0; font-size: 0.9rem; color: var(--stone-text); max-width: 52ch; }
@@ -172,7 +171,7 @@ code, pre { font-family: "JetBrains Mono", ui-monospace, monospace; }
 @media (min-width: 760px) { .rules-wrap { padding: 64px 56px; } }
 .rules-head { display: grid; gap: 18px; margin-bottom: 40px; }
 @media (min-width: 1000px) { .rules-head { grid-template-columns: 1fr 1.6fr; align-items: end; } }
-.rules-head h2 { margin: 18px 0 0; font-size: clamp(2rem, 3.6vw, 2.9rem); line-height: 1.05; }
+.rules-head h2 { margin: 0; font-size: clamp(2rem, 3.6vw, 2.9rem); line-height: 1.05; }
 .rules-head p { margin: 0; color: #3A3A3A; max-width: 56ch; }
 .rules { display: grid; gap: 12px; }
 @media (min-width: 760px) { .rules { grid-template-columns: 1fr 1fr; } }
@@ -273,7 +272,7 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
     </header>
 
     <section class="hero" aria-labelledby="hero-title">
-      <div class="ghost-word" aria-hidden="true">mars</div>
+      <svg class="ghost-word" viewBox="0 0 1000 300" aria-hidden="true" focusable="false"><text x="500" y="250" text-anchor="middle" fill="#E3E1E1" font-family="Urbanist, sans-serif" font-weight="500" font-size="330" letter-spacing="-13">mars</text></svg>
       <div class="planet-wrap" aria-hidden="true">
         <svg viewBox="0 0 1000 1000">
           <circle cx="500" cy="500" r="430" fill="url(#glow)"/>
@@ -406,10 +405,7 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
 
   <section class="rules-wrap" id="rules" aria-labelledby="rules-title">
     <div class="rules-head">
-      <div>
-        <p class="dot-label">The rules</p>
-        <h2 id="rules-title">What MARS holds Claude to</h2>
-      </div>
+      <h2 id="rules-title">What MARS holds Claude to</h2>
       <p>Nine groups, written as plain instructions in one SKILL.md file. <a href="https://github.com/Eiza-1/mars/blob/main/SKILL.md">Read the full text on GitHub.</a></p>
     </div>
     <div class="rules">
