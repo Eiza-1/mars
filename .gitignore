@@ -1,0 +1,9 @@
+# Local-only working notes for editing the skill
+CLAUDE.md
+NOTES.md
+.claude/
+.impeccable/
+.env
+.env.*
+*.bak
+*.log
