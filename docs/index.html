@@ -644,19 +644,21 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
   var PS = "https://raw.githubusercontent.com/Eiza-1/mars/main/install.ps1";
   var PSB = "& ([scriptblock]::Create((irm " + PS + "))) ";
 
+  var SIMPLE = "https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/";
+  var LOBE = "https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.106.0/icons/";
   var AGENTS = [
     { id: "claude-code", name: "Claude Code", icon: "claude", tab: "claude" },
     { id: "codex", name: "Codex", icon: "openai", tab: "codex" },
     { id: "github-copilot", name: "GitHub Copilot", icon: "githubcopilot" },
-    { id: "cursor", name: "Cursor", mono: "Cu" },
+    { id: "cursor", name: "Cursor", icon: "cursor", set: LOBE },
     { id: "gemini-cli", name: "Gemini CLI", icon: "googlegemini" },
-    { id: "antigravity", name: "Antigravity", mono: "Ag" },
-    { id: "opencode", name: "OpenCode", mono: "oc" },
-    { id: "pi", name: "Pi", mono: "Pi" },
-    { id: "hermes-agent", name: "Hermes Agent", mono: "He" },
+    { id: "antigravity", name: "Antigravity", icon: "antigravity", set: LOBE },
+    { id: "opencode", name: "OpenCode", icon: "opencode", set: LOBE },
+    { id: "pi", name: "Pi", icon: "pi", set: LOBE },
+    { id: "hermes-agent", name: "Hermes Agent", icon: "hermesagent", set: LOBE },
     { id: "replit", name: "Replit Agent", icon: "replit" },
-    { id: "windsurf", name: "Windsurf", mono: "Ws" },
-    { id: "kiro-cli", name: "Kiro", mono: "Ki" }
+    { id: "windsurf", name: "Windsurf", icon: "windsurf", set: LOBE },
+    { id: "kiro-cli", name: "Kiro", icon: "kiro", set: LOBE }
   ];
   var MORE = [
     { id: "cline", name: "Cline" }, { id: "roo", name: "Roo Code" },
@@ -738,9 +740,7 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
   var row = document.getElementById("agent-row");
   var stripButtons = [];
   AGENTS.forEach(function (a) {
-    var inner = a.icon
-      ? el("span", { class: "logo", style: "--icon:url(https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/" + a.icon + ".svg)" })
-      : el("span", { text: a.mono });
+    var inner = el("span", { class: "logo", style: "--icon:url(" + (a.set || SIMPLE) + a.icon + ".svg)" });
     var btn = el("button", { type: "button", "aria-label": "Install for " + a.name, "aria-pressed": "false" }, [inner]);
     btn.addEventListener("click", function () {
       if (a.tab) selectAgentTab(agentTabs.filter(function (t) { return t.dataset.agent === a.tab; })[0], false);
