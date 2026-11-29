@@ -1,13 +1,16 @@
-# Install, update, check, or remove the MARS skill for Claude Code on Windows PowerShell.
+# Install, update, check, or remove the MARS skill for Claude Code or Codex on Windows PowerShell.
 #   irm https://raw.githubusercontent.com/Eiza-1/mars/main/install.ps1 | iex
 #   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/Eiza-1/mars/main/install.ps1))) -Check
 #   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/Eiza-1/mars/main/install.ps1))) -Update
 #   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/Eiza-1/mars/main/install.ps1))) -Uninstall
+# Add "-Agent codex" to target Codex (~\.agents\skills) instead of Claude Code.
 
 param(
     [switch]$Check,
     [switch]$Update,
-    [switch]$Uninstall
+    [switch]$Uninstall,
+    [ValidateSet('claude', 'codex')]
+    [string]$Agent = 'claude'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -16,8 +19,15 @@ $ErrorActionPreference = 'Stop'
 
 $Repo = 'Eiza-1/mars'
 $Branch = 'main'
-$ConfigDir = if ($env:CLAUDE_CONFIG_DIR) { $env:CLAUDE_CONFIG_DIR } else { Join-Path $HOME '.claude' }
-$Dest = Join-Path (Join-Path $ConfigDir 'skills') 'mars'
+if ($Agent -eq 'codex') {
+    $Dest = Join-Path (Join-Path (Join-Path $HOME '.agents') 'skills') 'mars'
+    $AgentName = 'Codex'
+}
+else {
+    $ConfigDir = if ($env:CLAUDE_CONFIG_DIR) { $env:CLAUDE_CONFIG_DIR } else { Join-Path $HOME '.claude' }
+    $Dest = Join-Path (Join-Path $ConfigDir 'skills') 'mars'
+    $AgentName = 'Claude Code'
+}
 $Raw = "https://raw.githubusercontent.com/$Repo/$Branch"
 $Zip = "https://codeload.github.com/$Repo/zip/refs/heads/$Branch"
 $Files = @('SKILL.md', 'VERSION', 'LICENSE', 'scripts', 'references')
@@ -70,7 +80,7 @@ function Install-Mars {
     if ($before -eq 'none') { Write-Output "MARS $after installed to $Dest" }
     elseif ($before -eq $after) { Write-Output "MARS $after reinstalled (already the latest) in $Dest" }
     else { Write-Output "MARS updated from $before to $after in $Dest" }
-    Write-Output 'Start a new Claude Code session, then type /mars or just ask Claude to commit.'
+    Write-Output "Start a new $AgentName session, then ask it to commit or call the mars skill by name."
 }
 
 function Test-MarsUpdate {
