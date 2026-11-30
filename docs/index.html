@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MARS for Claude Code</title>
-<meta name="description" content="MARS is a Claude Code skill that keeps secrets, internal files, and AI signatures out of your repo, and makes Claude commit, revert, and deploy like a senior engineer.">
+<title>MARS: clean repos with any agent</title>
+<meta name="description" content="MARS is a skill for Claude Code, Codex, Cursor, and other coding agents. It keeps secrets, internal files, and AI signatures out of your repo, and makes your agent commit, revert, and deploy like a senior engineer.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23B8501F'/%3E%3Ccircle cx='21' cy='11' r='3' fill='%23D9773A'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -376,13 +376,13 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
       <div class="hero-grid">
         <div>
           <a class="pill" href="#how">See how it works</a>
-          <h1 id="hero-title">Ship clean repos with Claude Code</h1>
+          <h1 id="hero-title">Ship clean repos with any&nbsp;agent</h1>
         </div>
-        <p class="lede">MARS is a skill for Claude Code. It keeps secrets, internal notes, and AI signatures out of your repo, and makes Claude commit, revert, and deploy like a senior engineer.</p>
+        <p class="lede">MARS is a skill for Claude Code, Codex, Cursor, and other coding agents. It keeps secrets, internal notes, and AI signatures out of your repo, and makes your agent commit, revert, and deploy like a senior engineer.</p>
         <div class="stats">
           <div class="stat">
             <b>10</b>
-            <div><p>rule sets Claude follows when it touches code</p><a class="arrow" href="#rules" aria-label="Read the rules"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 11 11 3M5 3h6v6"/></svg></a></div>
+            <div><p>rule sets your agent follows when it touches code</p><a class="arrow" href="#rules" aria-label="Read the rules"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 11 11 3M5 3h6v6"/></svg></a></div>
           </div>
           <div class="stat">
             <b>1</b>
@@ -406,7 +406,7 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
     <p class="dot-label">Why MARS</p>
     <div>
       <h2 id="why-title">Every commit is a deliverable <span class="chip" aria-hidden="true"><svg viewBox="0 0 120 44" preserveAspectRatio="xMidYMid slice"><rect width="120" height="44" fill="url(#sand)" filter="url(#rock-b)"/></svg></span> your client can read, <span class="muted">so nothing private should ever ship, and</span> nothing should break <span class="chip" aria-hidden="true"><svg viewBox="0 0 120 44" preserveAspectRatio="xMidYMid slice"><rect width="120" height="44" fill="url(#dusk)" filter="url(#rock-c)"/></svg></span> <span class="muted">without a way back.</span></h2>
-      <p class="note">AI coding tools move fast and leave traces: tool folders, briefs, keys, vague commit messages, and their own name in your history. MARS makes Claude work like a careful contractor instead.</p>
+      <p class="note">AI coding tools move fast and leave traces: tool folders, briefs, keys, vague commit messages, and their own name in your history. MARS makes your agent work like a careful contractor instead.</p>
     </div>
   </section>
 
@@ -451,7 +451,7 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
     </div>
     <div class="card light">
       <h2 id="solution-title">The solution</h2>
-      <p>MARS gives Claude one set of rules for the whole job: plan, keep the diff small, prove it works, scan before staging, and write commits a reviewer can trust.</p>
+      <p>MARS gives your agent one set of rules for the whole job: plan, keep the diff small, prove it works, scan before staging, and write commits a reviewer can trust.</p>
 <pre class="log"><span class="h">e4d2a10</span> <span class="good">Prevent race condition on token refresh</span>
 
     Two tabs refreshing at once could both write a token,
@@ -463,7 +463,7 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
   <section class="how" id="how" aria-labelledby="how-title">
     <div class="intro">
       <p class="dot-label">How MARS works</p>
-      <p>Brainstorming stays open. The rules switch on when Claude writes, edits, or commits code.</p>
+      <p>Brainstorming stays open. The rules switch on when your agent writes, edits, or commits code.</p>
       <h2 id="how-title">From first edit to live deploy</h2>
     </div>
     <div class="steps">
@@ -471,7 +471,7 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
         <div class="bg" aria-hidden="true"><svg class="tex" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice"><rect width="300" height="400" fill="url(#sand)" filter="url(#rock-b)"/></svg></div>
         <div class="in">
           <div class="head"><h3>Plan the change</h3><span class="n">01</span></div>
-          <p>Claude states goal, scope, and assumptions, follows your CLAUDE.md, and touches only the lines the task needs.</p>
+          <p>Your agent states goal, scope, and assumptions, follows your CLAUDE.md or AGENTS.md, and touches only the lines the task needs.</p>
         </div>
       </article>
       <article class="step">
@@ -548,7 +548,7 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
 
   <section class="rules-wrap" id="rules" aria-labelledby="rules-title">
     <div class="rules-head">
-      <h2 id="rules-title">What MARS holds Claude to</h2>
+      <h2 id="rules-title">What MARS holds your agent to</h2>
       <p>Ten groups, written as plain instructions in one SKILL.md file. <a href="https://github.com/Eiza-1/mars/blob/main/SKILL.md">Read the full text on GitHub.</a></p>
     </div>
     <div class="rules">
