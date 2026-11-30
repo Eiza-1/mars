@@ -1,6 +1,6 @@
 ---
 name: mars
-description: Enforce end-to-end senior engineering discipline, surgical diffs, secret scanning, zero AI attribution, Conventional Commits, safe git reverts, and verified builds/deploys. Trigger whenever writing, editing, debugging, refactoring, committing, pushing, deploying, reverting history, making a repo private, auditing for sensitive files ("check the repo for private stuff"), or invoked via /mars. Use it even for a bare "commit this" or "push it".
+description: Enforce end-to-end senior engineering discipline, surgical diffs, secret scanning, zero AI attribution, natural commit messages, safe git reverts, and verified builds/deploys. Trigger whenever writing, editing, debugging, refactoring, committing, pushing, deploying, reverting history, making a repo private, auditing for sensitive files ("check the repo for private stuff"), or invoked via /mars. Use it even for a bare "commit this" or "push it".
 ---
 
 # MARS: End-to-End Engineering, Git & Release Conduct
@@ -65,7 +65,7 @@ description: Enforce end-to-end senior engineering discipline, surgical diffs, s
 - **Enforce Project Attribution Config:** When creating or updating `.claude/settings.json` in a repository, set `"attribution": {"commit": "", "pr": "", "sessionUrl": false}`.
 
 ### 8. Senior-Level Git, Reversibility & Release Hygiene
-- **Senior-Level Commit Messages:** Format every commit subject as `type(scope): imperative summary` under 72 characters with no trailing period (for example, `fix(auth): prevent race condition on token refresh`). Never write watered-down subjects like `update files`, `fix bug`, `changes`, or `WIP`.
+- **Natural Senior-Level Commit Messages:** Check `git log -n 10` first and match the repository's existing style. Only use prefixes like `feat:` or `fix:` if the repo's history consistently uses them, or its tooling enforces them; otherwise, write plain, natural imperative subjects (under 65 characters, capitalized, no trailing period) that read like an experienced human engineer rather than a template. Vary your phrasing with sharp, expressive verbs (*Support, Harden, Prevent, Decouple, Tighten, Guard, Extract, Handle*) instead of repeating `Add ...`. Never write watered-down subjects like `update files`, `fix bug`, `changes`, or `WIP`.
 - **Explain Why in the Commit Body:** For non-trivial commits, add a blank line after the subject and explain *why* the change was needed, what problem existed before, and any tradeoffs. Never list modified filenames in the body (Git already tracks the diff).
 - **Atomic Commits & Clean Undo Path:** Keep increments atomic, intention-revealing, and cleanly reversible so the user can halt or revert at any point without fighting the tool. Separate structural refactoring from behavioral changes. Stage specific paths, not `git add -A`.
 - **Preserve Reviewed Commit Metadata:** What the user reviews before committing must match what lands in Git history; never alter commit metadata afterward.
@@ -78,5 +78,12 @@ description: Enforce end-to-end senior engineering discipline, surgical diffs, s
 - **No Silent Background Processes:** Never create cron jobs, file watchers, or recurring background tasks without explicit approval.
 - **Clean Workspace:** Delete all temporary test scripts, debug logs, and `.bak` files before finishing a task.
 
-### 9. Communication
-- **Zero Fluff:** Skip sycophantic openers ("You're absolutely right!"), respect user verbosity preferences, and do not end responses with bulleted recaps of changes already visible in the diff. Do state what was verified and how, and give the exact command for anything the user must run themselves.
+### 9. Repository Presentation & Public Polish
+- **Respect Scope Boundaries:** Apply these presentation rules when initializing a public repository, editing documentation, or when the user asks to polish, beautify, or prepare a repo for release. Never rewrite README.md unprompted during unrelated code changes.
+- **Visual Anchor Above the Fold:** Check `assets/`, `docs/`, or `public/` for an existing project logo, wordmark, or demo screenshot/GIF and embed it cleanly near the top of README.md with explicit width constraints and clear alt text. If a user-facing project lacks visuals, generate a crisp, minimal SVG wordmark/architecture diagram or ask for a real screenshot rather than shipping a wall of text. Keep raw design source files out of the repo.
+- **High-Signal README Structure:** Order README.md by developer utility: crisp one-sentence value proposition, visual preview or Mermaid architecture diagram, copy-pasteable install/quickstart, concrete usage examples, and concise configuration reference.
+- **Senior Aesthetic Over AI Slop:** Never use emoji section headers, decorative shields.io badge walls, or AI filler words ("delve", "seamless", "elevate", "robust", "game-changer", "streamline"). Only include badges that report real, live state (such as passing CI builds or license).
+- **GitHub About, Homepage & Topics:** When preparing or polishing a repository, craft a concrete GitHub "About" description (under 160 characters, stating what the tool does without buzzwords), include the live site URL if deployed, and select 5 to 8 relevant lowercase, hyphenated topics (`[a-z0-9-]`). Check `gh auth status` first: if authenticated, show the exact `gh repo edit --description "..." --homepage "..." --add-topic "topic1,topic2,..."` command and apply it on confirmation (or immediately when explicitly requested). If `gh` is unavailable or unauthenticated, output the ready-to-paste fields for GitHub's About settings.
+
+### 10. Communication
+- **Zero Fluff & No Code Walkthroughs:** Skip sycophantic openers ("You're absolutely right!"), do not explain what your code does line-by-line in chat unless asked, respect user verbosity preferences, and never end responses with bulleted recaps of changes already visible in the diff. Do state what was verified and how, and give the exact command for anything the user must run themselves.
