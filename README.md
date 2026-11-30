@@ -42,15 +42,22 @@ Start a new session afterwards. To read the scripts before running them: [instal
 
 ## Use
 
-The agent loads MARS when it writes code, commits, pushes, or deploys. Ask for what you need, or call it with `/mars` in Claude Code:
+Not sure where to start? Type `/mars` in Claude Code, or "mars help" in other agents, for a menu. Otherwise say what you need. Nothing is pushed, published, or rewritten unless you ask.
 
-| You say | MARS has the agent |
-| --- | --- |
-| "commit this" | scan staged files, match your commit style, and write one commit under your name |
-| "undo the last commit" | use `git revert` on pushed work instead of rewriting shared history |
-| "check the repo for private stuff" | scan every tracked file and report what should not be public |
-| "make the repo private" | warn first that free GitHub Pages will stop, and list other hosts |
-| "polish this repo" | order the README for developers and prepare the GitHub description and topics |
+| You want | Say | In Claude Code | You get |
+| --- | --- | --- | --- |
+| **Build** | "plan this first" | `/mars plan` | A written plan before any edits |
+|  | "fix this bug" | `/mars fix` | A failing test, the fix, and the passing output |
+| **Check** | "check the repo for private stuff" | `/mars audit` | A report on every tracked file and commit message |
+|  | "install the MARS hook" | `/mars hook` | Files and messages checked on every commit |
+| **Ship** | "commit this" | `/mars commit` | A scanned commit in your style, under your name |
+|  | "push it" | `/mars push` | A push, then a check of the pipeline and live site |
+|  | "release it" | `/mars release` | A tag and release notes to approve first |
+| **Rescue** | "undo the last commit" | `/mars undo` | A safe revert that keeps shared history |
+|  | "I committed a secret" | `/mars leak` | Key rotation first, then history cleanup |
+|  | "remove AI attribution" | `/mars credits` | AI co-author lines listed, then removed if you agree |
+| **Present** | "polish this repo" | `/mars polish` | A clearer README, description, and topics |
+|  | "make the repo private" | `/mars private` | A hosting warning before anything changes |
 
 The scanner also runs on its own, from the root of any repo (path shown for Claude Code):
 
@@ -63,7 +70,15 @@ MARS preflight: checking 3 staged files
 MARS: review the items above. Keep private ones out (.gitignore + git rm --cached).
 ```
 
-It exits 1 when anything is flagged, so it can serve as a pre-commit hook. Suspected secrets are reported as `file:line` only. Add `--all` to check every tracked file.
+It exits 1 when anything is flagged. Suspected secrets are reported as `file:line` only. Add `--all` to check every tracked file, or `--history` to check past commit messages for AI attribution and secrets.
+
+To check files and commit messages on every commit in a repo, whether you or an agent makes it, install the hooks from that repo:
+
+```bash
+bash ~/.claude/skills/mars/scripts/preflight.sh --install-hook
+```
+
+It leaves existing hooks or a `core.hooksPath` setup (such as Husky) alone and prints the lines to add instead. `git commit --no-verify` skips the checks once, and `--uninstall-hook` removes the hooks.
 
 ## How it works
 
@@ -79,7 +94,8 @@ flowchart TD
 | File | Purpose |
 | --- | --- |
 | [SKILL.md](SKILL.md) | The ten rule groups the agent follows |
-| [scripts/preflight.sh](scripts/preflight.sh) | Flags private paths, secret patterns, machine paths, files over 5 MB, and internal notes in READMEs |
+| [scripts/preflight.sh](scripts/preflight.sh) | Flags private paths, secret patterns, machine paths, files over 5 MB, internal notes in READMEs, and AI attribution in commit messages |
+| [scripts/image-gps.pl](scripts/image-gps.pl) | Finds JPEG, PNG, and WebP photos that contain GPS coordinates (needs perl, which Git for Windows includes) |
 | [references/git-recovery.md](references/git-recovery.md) | Commands for purging files from history, removing attribution trailers, and restoring GitHub Pages |
 
 ## Update, check, uninstall
