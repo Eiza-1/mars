@@ -68,15 +68,12 @@ It exits 1 when anything is flagged, so it can serve as a pre-commit hook. Suspe
 ## How it works
 
 ```mermaid
-flowchart LR
-    A[Plan the change] --> B[Edit only what the task needs]
-    B --> C[Run tests and build]
-    C --> D{preflight.sh}
-    D -- flagged --> E[Unstage or ignore]
-    E --> D
-    D -- clean --> F[Commit when asked]
-    F --> G[Push when asked]
-    G --> H[Check the live deploy]
+flowchart TD
+    A[Plan, edit, and test] --> B{preflight.sh}
+    B -- flagged --> C[Unstage or ignore]
+    C --> B
+    B -- clean --> D[Commit and push when asked]
+    D --> E[Check the live deploy]
 ```
 
 | File | Purpose |
