@@ -181,6 +181,7 @@ code, pre { font-family: "JetBrains Mono", ui-monospace, monospace; }
 .rule h3 { margin: 0 0 8px; font-size: 1.2rem; }
 .rule p { margin: 0; font-size: 0.9rem; color: #3A3A3A; }
 .rule code { font-size: 0.85em; }
+#say .rule code { display: block; margin-top: 8px; }
 
 /* Install banner */
 .install { position: relative; border-radius: var(--radius-xl); overflow: hidden; color: var(--white); background: #2A1309; scroll-margin-top: 16px; }
@@ -345,6 +346,7 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
         <ul>
           <li><a href="#how">How it works</a></li>
           <li><a href="#demo">Live demo</a></li>
+          <li><a href="#say">Commands</a></li>
           <li><a href="#rules">Rules</a></li>
           <li><a href="https://github.com/Eiza-1/mars">GitHub</a></li>
         </ul>
@@ -516,7 +518,7 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
         <div class="pane">
           <h3>Terminal</h3>
           <pre class="term" id="scan-out" aria-live="polite"></pre>
-          <p class="fine">Edit a file name or its contents, remove a file, then run the scan again. File sizes are not simulated here.</p>
+          <p class="fine">Edit a file name or its contents, remove a file, then run the scan again. File sizes and photo locations are not simulated here.</p>
         </div>
       </div>
     </div>
@@ -543,6 +545,27 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
       <div class="chips" id="chips" role="group" aria-label="Pick a request"></div>
       <div class="pane"><div class="chat" id="chat" aria-live="polite"></div></div>
       <p class="fine">Scripted examples written from the MARS rules, not a live model.</p>
+    </div>
+  </section>
+
+  <section class="rules-wrap" id="say" aria-labelledby="say-title">
+    <div class="rules-head">
+      <h2 id="say-title">Just say what you need</h2>
+      <p>Use your own words, or the short command in Claude Code. Type <code>/mars</code> on its own, or "mars help" in other agents, to see this list as a menu.</p>
+    </div>
+    <div class="rules">
+      <div class="rule"><h3>Plan this first</h3><p>A written plan before any edits.<code>/mars plan</code></p></div>
+      <div class="rule"><h3>Fix this bug</h3><p>A failing test, the fix, and the passing output.<code>/mars fix</code></p></div>
+      <div class="rule"><h3>Check the repo for private stuff</h3><p>A report on every tracked file and commit message.<code>/mars audit</code></p></div>
+      <div class="rule"><h3>Install the MARS hook</h3><p>Files and messages checked on every commit.<code>/mars hook</code></p></div>
+      <div class="rule"><h3>Commit this</h3><p>A scanned commit in your style, under your name.<code>/mars commit</code></p></div>
+      <div class="rule"><h3>Push it</h3><p>A push, then a check of the pipeline and live site.<code>/mars push</code></p></div>
+      <div class="rule"><h3>Release it</h3><p>A tag and release notes to approve first.<code>/mars release</code></p></div>
+      <div class="rule"><h3>Undo the last commit</h3><p>A safe revert that keeps shared history.<code>/mars undo</code></p></div>
+      <div class="rule"><h3>I committed a secret</h3><p>Key rotation first, then history cleanup.<code>/mars leak</code></p></div>
+      <div class="rule"><h3>Remove AI attribution</h3><p>AI co-author lines listed, then removed if you agree.<code>/mars credits</code></p></div>
+      <div class="rule"><h3>Polish this repo</h3><p>A clearer README, description, and topics.<code>/mars polish</code></p></div>
+      <div class="rule"><h3>Make the repo private</h3><p>A hosting warning before anything changes.<code>/mars private</code></p></div>
     </div>
   </section>
 
@@ -774,7 +797,7 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
 
   /* ---------- Preflight, ported from scripts/preflight.sh ---------- */
   var PATH_RE = /(^|\/)(\.env(\.[^/]*)?$|\.impeccable\/|\.claude\/|\.cursor\/|\.aider|\.idea\/|\.vscode\/settings\.json|NOTES\.md$|TODO\.md$|PRODUCT\.md$|DESIGN\.md$|[^/]*brief[^/]*$|[^/]*invoice[^/]*$|[^/]*\.(pem|key|p12|pfx|sqlite3?|bak|zip|rar|7z|psd|ai)$|id_rsa|[^/]*credentials[^/]*\.json$|service-account[^/]*\.json$|node_modules\/|dist\/|__pycache__\/|\.venv)/i;
-  var CONTENT_RE = /AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9_-]{20,}|sk_live_[0-9A-Za-z]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|hf_[A-Za-z0-9]{30,}|xox[baprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35}|-----BEGIN [A-Z ]*PRIVATE KEY-----|[A-Za-z]:\\\\?Users\\\\?[A-Za-z]|\/Users\/[A-Za-z]+\/|\/home\/[a-z]+\//i;
+  var CONTENT_RE = /AKIA[0-9A-Z]{16}|(?:^|[^A-Za-z0-9])sk-[A-Za-z0-9_-]{20,}|sk_live_[0-9A-Za-z]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|hf_[A-Za-z0-9]{30,}|xox[baprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35}|-----BEGIN [A-Z ]*PRIVATE KEY-----|[A-Za-z]:\\\\?Users\\\\?[A-Za-z]|\/Users\/[A-Za-z]+\/|\/home\/[a-z]+\//i;
   var ASSIGN_RE = /(password|passwd|secret|api[_-]?key|access[_-]?token)["' ]*[:=][ ]*["'][^"' ]{8,}/i;
   var README_RE = /before launch|please confirm|client (wants|wanted|asked|request)|client's request|FIXME|do not share|confidential|invoice|pricing/i;
   var LOCKS = ["package-lock.json", "yarn.lock", "pnpm-lock.yaml"];
@@ -857,6 +880,11 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
   var verdict = document.getElementById("commit-verdict");
   var checksList = document.getElementById("commit-checks");
 
+  var AI_RE = new RegExp([
+    "co-authored-by:.*(noreply@anthropic\\.com|[+]copilot@users\\.noreply\\.github\\.com|cursoragent@cursor\\.com|(noreply|codex)@openai\\.com|aider@aider\\.chat|(devin-ai-integration|gemini-code-assist|copilot-swe-agent|google-labs-jules|cursor|claude|codex)\\[bot\\])",
+    "co-authored-by: *(claude( (code|opus|sonnet|haiku|fable)[^<\\n]*)?|chatgpt[^<\\n]*|codex|(github )?copilot|cursor( agent)?|gemini( (cli|code assist|[0-9])[^<\\n]*)?) *<",
+    "^[^a-z0-9\\n]*(generated|created|built|made|written) (with|by|using) \\[?(claude( (code|opus|sonnet|haiku|fable)|[^a-z0-9 ]|$)|chatgpt|gpt-|(github )?copilot|codex|gemini( (cli|code assist|[0-9])|[^a-z0-9 ]|$)|(devin|aider|windsurf|cursor)( ai|[^a-z0-9 ]|$))"
+  ].join("|"), "im");
   function checkCommit(text, usesPrefixes) {
     var lines = text.replace(/\r/g, "").split("\n");
     var subject = lines[0].trim();
@@ -874,7 +902,7 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
     add(!/^(update|updates|fix|fixes|fix bug|bug fix|changes?|wip|misc|stuff|minor|tweaks?|update files|small fixes)$/i.test(desc.trim()), "Says what changed", "Vague subjects like \"update files\" or \"WIP\" tell a reviewer nothing.");
     add(!/^(added|adds|fixed|fixes|updated|updates|removed|removes|changed|changes|adding|fixing|updating|removing)\b/i.test(desc.trim()), "Imperative mood", "Write \"Prevent\", not \"Prevented\" or \"Prevents\".");
     if (/^add\b/i.test(desc)) results.push({ note: true, title: "Consider a sharper verb than Add", why: "Support, Guard, Extract, or Handle often says more." });
-    add(!/co-authored-by:.*(claude|anthropic|copilot|codex|openai|cursor|gemini|devin)|generated (with|by)|built with (claude|cursor|copilot)/i.test(text), "No AI attribution", "Remove Co-Authored-By trailers and \"Generated with\" lines.");
+    add(!AI_RE.test(text), "No AI attribution", "Remove Co-Authored-By trailers and \"Generated with\" lines.");
     add(!/[—‘’“”]|\p{Extended_Pictographic}/u.test(text), "No emojis, em dashes, or smart quotes", "Use plain ASCII punctuation.");
     add(!/\b(delve|seamless(ly)?|elevate|robust|game-changer|streamline)\b/i.test(text), "No filler words", "Words like \"seamless\" or \"robust\" carry no information.");
     var body = lines.slice(1).join("\n").trim();
