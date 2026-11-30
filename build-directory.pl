@@ -67,8 +67,8 @@ my %out = (
     'directory/LICENSE' => source('LICENSE'),
     'directory/.claude-plugin/plugin.json' => <<"JSON",
 {
-  "name": "mars",
-  "displayName": "MARS",
+  "name": "mars-conduct",
+  "displayName": "MARS Conduct",
   "version": "$version",
   "description": "Rules that hold Claude to small diffs, private files kept out, commits under your name, safe git, and verified deploys.",
   "author": {

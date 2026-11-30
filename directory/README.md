@@ -1,4 +1,4 @@
-# MARS
+# MARS Conduct
 
 One skill that holds Claude to senior engineering habits on real projects: small, scoped diffs; secrets and private files kept out of the repo; commits under your name with no AI attribution; safe reverts; and builds and deploys checked before anything is called done.
 
@@ -26,7 +26,7 @@ Nothing is pushed, published, or rewritten unless you ask.
 
 Text only: one skill and one reference page on recovering git history. It has no scripts, hooks, or servers, and sends nothing anywhere. Its checks are ordinary git commands that Claude runs in your repo.
 
-This is the text-only edition. The [MARS website](https://eiza-1.github.io/mars/) covers the full version, which adds a scanner and commit hooks.
+MARS Conduct is the text-only edition of MARS. The [MARS website](https://eiza-1.github.io/mars/) covers the full version, which adds a scanner and commit hooks.
 
 ## License
 
