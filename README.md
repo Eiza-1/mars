@@ -4,17 +4,26 @@
 
 An Agent Skill that holds coding agents to small diffs and verified work, and keeps secrets, private files, and AI signatures out of your repo.
 
-[Website and live demo](https://eiza-1.github.io/mars/) | [Read the rules](SKILL.md)
+[Website and live demo](https://eiza-1.github.io/mars/) | [Read the rules](skills/mars/SKILL.md)
 
 ## Install
 
-**Claude Code** on macOS, Linux, or Windows (Git Bash):
+Pick one method. Installing MARS twice in the same agent loads its rules twice.
+
+**Claude Code plugin**, typed inside Claude Code:
+
+```text
+/plugin marketplace add Eiza-1/mars
+/plugin install mars@mars
+```
+
+**Claude Code without the plugin system** on macOS, Linux, or Windows (Git Bash):
 
 ```bash
 curl -fsSL https://eiza-1.github.io/mars/install.sh | bash
 ```
 
-**Claude Code** on Windows (PowerShell):
+**Claude Code without the plugin system** on Windows (PowerShell):
 
 ```powershell
 irm https://eiza-1.github.io/mars/install.ps1 | iex
@@ -59,7 +68,7 @@ Not sure where to start? Type `/mars` in Claude Code, or "mars help" in other ag
 | **Present** | "polish this repo" | `/mars polish` | A clearer README, description, and topics |
 |  | "make the repo private" | `/mars private` | A hosting warning before anything changes |
 
-The scanner also runs on its own, from the root of any repo (path shown for Claude Code):
+The scanner also runs on its own, from the root of any repo. The path shown is for the script install; with the plugin, ask the agent to run it.
 
 ```console
 $ bash ~/.claude/skills/mars/scripts/preflight.sh
@@ -72,7 +81,7 @@ MARS: review the items above. Keep private ones out (.gitignore + git rm --cache
 
 It exits 1 when anything is flagged. Suspected secrets are reported as `file:line` only. Add `--all` to check every tracked file, or `--history` to check past commit messages for AI attribution and secrets.
 
-To check files and commit messages on every commit in a repo, whether you or an agent makes it, install the hooks from that repo:
+To check files and commit messages on every commit in a repo, whether you or an agent makes it, say "install the MARS hook", or run this from that repo:
 
 ```bash
 bash ~/.claude/skills/mars/scripts/preflight.sh --install-hook
@@ -93,10 +102,10 @@ flowchart TD
 
 | File | Purpose |
 | --- | --- |
-| [SKILL.md](SKILL.md) | The ten rule groups the agent follows |
-| [scripts/preflight.sh](scripts/preflight.sh) | Flags private paths, secret patterns, machine paths, files over 5 MB, internal notes in READMEs, and AI attribution in commit messages |
-| [scripts/image-gps.pl](scripts/image-gps.pl) | Finds JPEG, PNG, and WebP photos that contain GPS coordinates (needs perl, which Git for Windows includes) |
-| [references/git-recovery.md](references/git-recovery.md) | Commands for purging files from history, removing attribution trailers, and restoring GitHub Pages |
+| [SKILL.md](skills/mars/SKILL.md) | The ten rule groups the agent follows |
+| [preflight.sh](skills/mars/scripts/preflight.sh) | Flags private paths, secret patterns, machine paths, files over 5 MB, internal notes in READMEs, and AI attribution in commit messages |
+| [image-gps.pl](skills/mars/scripts/image-gps.pl) | Finds JPEG, PNG, and WebP photos that contain GPS coordinates (needs perl, which Git for Windows includes) |
+| [git-recovery.md](skills/mars/references/git-recovery.md) | Commands for purging files from history, removing attribution trailers, and restoring GitHub Pages |
 
 ## Update and uninstall
 
@@ -117,6 +126,13 @@ In PowerShell, pass `-Check`, `-Update`, or `-Uninstall` (add `-Agent codex` for
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/Eiza-1/mars/main/install.ps1))) -Check
 ```
 
+Installed as a Claude Code plugin:
+
+```bash
+claude plugin update mars@mars
+claude plugin uninstall mars@mars
+```
+
 Installed with the skills CLI:
 
 ```bash
@@ -130,6 +146,7 @@ npx skills remove mars -g -a <agent>
 | --- | --- |
 | Claude Code | `~/.claude/skills/mars`, or `$CLAUDE_CONFIG_DIR/skills/mars` if that variable is set |
 | Codex | `~/.agents/skills/mars` |
+| Claude Code plugin | Managed by Claude Code |
 
 ## License
 
