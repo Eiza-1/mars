@@ -28,6 +28,10 @@ Text only: one skill and one reference page on recovering git history. It has no
 
 MARS Conduct is the text-only edition of MARS. The [MARS website](https://eiza-1.github.io/mars/) covers the full version, which adds a scanner and commit hooks.
 
+## Privacy
+
+[Privacy](https://eiza-1.github.io/mars/privacy.html): no server, account, or tracking, and the author receives no data.
+
 ## License
 
 MIT

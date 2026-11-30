@@ -77,6 +77,7 @@ my %out = (
   "homepage": "https://eiza-1.github.io/mars/",
   "repository": "https://github.com/Eiza-1/mars",
   "license": "MIT",
+  "privacyPolicyUrl": "https://eiza-1.github.io/mars/privacy.html",
   "keywords": [
     "git",
     "commits",
