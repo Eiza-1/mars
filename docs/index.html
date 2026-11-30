@@ -551,7 +551,7 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
   <section class="rules-wrap" id="say" aria-labelledby="say-title">
     <div class="rules-head">
       <h2 id="say-title">Just say what you need</h2>
-      <p>Use your own words, or the short command in Claude Code. Type <code>/mars</code> on its own, or "mars help" in other agents, to see this list as a menu.</p>
+      <p>Use your own words, or the short command in Claude Code. Type <code>/mars</code> on its own, or "mars help" in other agents, to see the full menu.</p>
     </div>
     <div class="rules">
       <div class="rule"><h3>Plan this first</h3><p>A written plan before any edits.<code>/mars plan</code></p></div>
@@ -595,7 +595,7 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
     <div class="in">
       <div>
         <h2 id="install-title">Install MARS in one command</h2>
-        <p class="copytext">Pick your agent and system, copy the line, and start a new session. The same commands check for updates, update, and uninstall.</p>
+        <p class="copytext">Pick your agent and system, copy the line, and start a new session. After that, your agent can update or remove MARS for you.</p>
         <a class="pill light" href="https://github.com/Eiza-1/mars">View source</a>
       </div>
       <div class="panel-card">
@@ -669,9 +669,7 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
   }
 
   /* ---------- Install commands ---------- */
-  var SH = "https://raw.githubusercontent.com/Eiza-1/mars/main/install.sh";
-  var PS = "https://raw.githubusercontent.com/Eiza-1/mars/main/install.ps1";
-  var PSB = "& ([scriptblock]::Create((irm " + PS + "))) ";
+  var SITE = "https://eiza-1.github.io/mars/";
 
   var SIMPLE = "https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/";
   var LOBE = "https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.106.0/icons/";
@@ -694,20 +692,13 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
     { id: "goose", name: "Goose" }, { id: "amp", name: "Amp" }
   ];
 
-  function scriptRows(os, agentFlag) {
-    var a = agentFlag ? " --agent " + agentFlag : "";
-    var p = agentFlag ? " -Agent " + agentFlag : "";
-    if (os === "ps") return [
-      ["Install", "first time", agentFlag ? PSB + p.trim() : "irm " + PS + " | iex"],
-      ["Check for updates", "compares versions", PSB + "-Check" + p],
-      ["Update", "replaces skill files", PSB + "-Update" + p],
-      ["Uninstall", "removes the skill folder", PSB + "-Uninstall" + p]
-    ];
+  function scriptRows(os, codex) {
+    var file = SITE + (codex ? "codex" : "install");
+    var where = codex ? "say this in Codex" : "type this in Claude Code";
     return [
-      ["Install", "first time", "curl -fsSL " + SH + " | bash" + (agentFlag ? " -s --" + a : "")],
-      ["Check for updates", "compares versions", "curl -fsSL " + SH + " | bash -s -- --check" + a],
-      ["Update", "replaces skill files", "curl -fsSL " + SH + " | bash -s -- --update" + a],
-      ["Uninstall", "removes the skill folder", "curl -fsSL " + SH + " | bash -s -- --uninstall" + a]
+      ["Install", "first time", os === "ps" ? "irm " + file + ".ps1 | iex" : "curl -fsSL " + file + ".sh | bash"],
+      ["Update", where, codex ? "update mars" : "/mars update"],
+      ["Uninstall", where, codex ? "uninstall mars" : "/mars uninstall"]
     ];
   }
 
@@ -756,7 +747,7 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
     });
     installBody.appendChild(sub);
     var os = state.os === "ps" ? "ps" : "sh";
-    scriptRows(os, state.tab === "codex" ? "codex" : "").forEach(function (r) { installBody.appendChild(commandRow(r)); });
+    scriptRows(os, state.tab === "codex").forEach(function (r) { installBody.appendChild(commandRow(r)); });
     installNote.textContent = state.tab === "codex"
       ? "Installs to ~/.agents/skills/mars, the folder Codex loads personal skills from."
       : "Installs to ~/.claude/skills/mars, or $CLAUDE_CONFIG_DIR/skills/mars if you set that variable.";
