@@ -11,23 +11,23 @@ An Agent Skill that holds coding agents to small diffs and verified work, and ke
 **Claude Code** on macOS, Linux, or Windows (Git Bash):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Eiza-1/mars/main/install.sh | bash
+curl -fsSL https://eiza-1.github.io/mars/install.sh | bash
 ```
 
 **Claude Code** on Windows (PowerShell):
 
 ```powershell
-irm https://raw.githubusercontent.com/Eiza-1/mars/main/install.ps1 | iex
+irm https://eiza-1.github.io/mars/install.ps1 | iex
 ```
 
-**Codex**: the same scripts with an agent option.
+**Codex**: the same with `codex` in place of `install`.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Eiza-1/mars/main/install.sh | bash -s -- --agent codex
+curl -fsSL https://eiza-1.github.io/mars/codex.sh | bash
 ```
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Eiza-1/mars/main/install.ps1))) -Agent codex
+irm https://eiza-1.github.io/mars/codex.ps1 | iex
 ```
 
 **Other agents** (Cursor, GitHub Copilot, Gemini CLI, Antigravity, OpenCode, Pi, Hermes Agent, Replit, Windsurf, Kiro, Cline, Roo Code, Goose, Amp, and more) through the open-source [skills CLI](https://github.com/vercel-labs/skills), which needs Node.js:
@@ -38,7 +38,7 @@ npx skills add Eiza-1/mars -g -a <agent>     # for example -a cursor, -a github-
 
 `-g` installs for your user account; leave it out to install into the current project only.
 
-Start a new session afterwards. To read the scripts before running them: [install.sh](install.sh), [install.ps1](install.ps1).
+Start a new session afterwards. The short links only fetch [install.sh](install.sh) and [install.ps1](install.ps1), which you can read first.
 
 ## Use
 
@@ -98,24 +98,33 @@ flowchart TD
 | [scripts/image-gps.pl](scripts/image-gps.pl) | Finds JPEG, PNG, and WebP photos that contain GPS coordinates (needs perl, which Git for Windows includes) |
 | [references/git-recovery.md](references/git-recovery.md) | Commands for purging files from history, removing attribution trailers, and restoring GitHub Pages |
 
-## Update, check, uninstall
+## Update and uninstall
 
-Scripts are for Claude Code and Codex. Pass an option after `bash -s --`, or after the PowerShell script block:
+Type `/mars update` or `/mars uninstall` in Claude Code, or say "update mars" or "uninstall mars" in other agents. MARS 1.3.0 and older do not have these commands; run the install command again to update.
+
+<details>
+<summary>Without an agent</summary>
+
+In Bash, pass `--check`, `--update`, or `--uninstall` (use `codex.sh` for Codex):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Eiza-1/mars/main/install.sh | bash -s -- --check
+curl -fsSL https://eiza-1.github.io/mars/install.sh | bash -s -- --check
 ```
+
+In PowerShell, pass `-Check`, `-Update`, or `-Uninstall` (add `-Agent codex` for Codex):
 
 ```powershell
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/Eiza-1/mars/main/install.ps1))) -Check
 ```
 
-| Action | Bash | PowerShell | Other agents |
-| --- | --- | --- | --- |
-| Check for updates | `--check` | `-Check` | |
-| Update | `--update` | `-Update` | `npx skills update mars -g` |
-| Uninstall | `--uninstall` | `-Uninstall` | `npx skills remove mars -g -a <agent>` |
-| Target Codex | `--agent codex` | `-Agent codex` | |
+Installed with the skills CLI:
+
+```bash
+npx skills update mars -g
+npx skills remove mars -g -a <agent>
+```
+
+</details>
 
 | Agent | Install folder |
 | --- | --- |
