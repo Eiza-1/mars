@@ -1,6 +1,6 @@
 # MARS
 
-An Agent Skill for Claude Code, Codex, and other coding agents that holds them to senior engineering habits on real projects: small, scoped diffs; no secrets or internal files in the repo; no AI attribution in your history; Conventional Commits that explain why; safe reverts; and builds and deploys checked before anything is called done.
+An Agent Skill for Claude Code, Codex, and other coding agents that holds them to senior engineering habits on real projects: small, scoped diffs; no secrets or internal files in the repo; no AI attribution in your history; commit messages that match your history and explain why; safe reverts; and builds and deploys checked before anything is called done.
 
 Site: https://eiza-1.github.io/mars/
 
@@ -64,7 +64,7 @@ Read a script before piping it into a shell if you prefer: [install.sh](install.
 
 ## What is in the skill
 
-- `SKILL.md`: the rules the agent follows, from planning and scope through code style, testing, secrets, attribution, git, and release.
+- `SKILL.md`: the rules the agent follows, from planning and scope through code style, testing, secrets, attribution, git, and release to how the repository is presented.
 - `scripts/preflight.sh`: a scanner the agent runs before committing. It flags private paths (`.env`, design-tool folders, briefs, keys), secret patterns, machine-specific paths, files over 5 MB, and internal notes in READMEs. Secret hits are reported as `file:line` only. Exit code 1 when anything is flagged, so it also works as a pre-commit hook.
 - `references/git-recovery.md`: exact commands for purging files from history, removing attribution trailers, cleaning up after a rewrite, and restoring GitHub Pages.
 
