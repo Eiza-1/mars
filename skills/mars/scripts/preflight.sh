@@ -21,7 +21,16 @@ case "$msg_file" in ""|/*|[A-Za-z]:*) ;; *) msg_file="$PWD/$msg_file" ;; esac
 cd "$root" || die "could not open $root."
 
 hook_marker="# MARS preflight hook"
-quoted_self="'$(printf '%s' "$self" | sed "s/'/'\\\\''/g")'"
+quote() { printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")"; }
+scanner_ref=$(quote "$self")
+case "$self" in
+  */plugins/cache/*/*/*/*)
+    # Plugin updates install into a new version folder and delete old ones, so hooks look up the newest copy each time.
+    tail=${self##*/plugins/cache/}
+    IFS=/ read -r market plugin _ rest <<< "$tail"
+    scanner_ref="\"\$(ls -t $(quote "${self%"$tail"}$market/$plugin")/*/$(quote "$rest") 2>/dev/null | head -n 1)\""
+    ;;
+esac
 
 hook_names="pre-commit commit-msg"
 hook_args() { [ "$1" = "commit-msg" ] && printf ' --commit-msg "$1"'; }
@@ -36,7 +45,7 @@ find_hooks() {
   fi
   hooks_dir=$(git rev-parse --git-path hooks)
 }
-print_line() { echo "  $1: bash $quoted_self$(hook_args "$1") || exit 1" >&2; }
+print_line() { echo "  $1: bash $scanner_ref$(hook_args "$1") || exit 1" >&2; }
 hook_exists() { [ -e "$hooks_dir/$1" ] || [ -L "$hooks_dir/$1" ]; }
 hook_is_ours() { grep -qxF "$hook_marker" "$hooks_dir/$1" 2>/dev/null; }
 
@@ -57,9 +66,9 @@ install_hooks() {
     cat > "$hooks_dir/$n" <<EOF || die "could not write $hooks_dir/$n."
 #!/bin/sh
 $hook_marker
-scanner=$quoted_self
+scanner=$scanner_ref
 if [ ! -f "\$scanner" ]; then
-  echo "MARS: \$scanner not found, so this commit was not scanned. Reinstall MARS or delete this hook." >&2
+  echo "MARS: scanner not found, so this commit was not scanned. Reinstall MARS or delete this hook." >&2
   exit 0
 fi
 exec bash "\$scanner"$(hook_args "$n")
