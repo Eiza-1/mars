@@ -1,9 +1,41 @@
 ---
 name: mars
-description: Enforce end-to-end senior engineering discipline, surgical diffs, secret scanning, zero AI attribution, natural commit messages, safe git reverts, and verified builds/deploys. Trigger whenever writing, editing, debugging, refactoring, committing, pushing, deploying, reverting history, making a repo private, auditing for sensitive files ("check the repo for private stuff"), or invoked via /mars. Use it even for a bare "commit this" or "push it".
+description: Enforce end-to-end senior engineering discipline, surgical diffs, secret scanning, zero AI attribution, natural commit messages, safe git reverts, and verified builds/deploys. Trigger whenever writing, editing, debugging, refactoring, committing, pushing, deploying, reverting history, making a repo private, auditing for sensitive files ("check the repo for private stuff"), polishing a README or repo, releasing, installing the MARS hook, or invoked via /mars. Use it even for a bare "commit this" or "push it".
 ---
 
 # MARS: End-to-End Engineering, Git & Release Conduct
+
+### Commands
+**When the user invokes MARS with no task** (`/mars`, "mars", "mars help"), reply with only this menu, run nothing, and wait:
+
+```text
+What do you need? Pick one, or describe it in your own words.
+
+Build:   plan, fix
+Check:   audit, hook
+Ship:    commit, push, release
+Rescue:  undo, leak, credits
+Present: polish, private
+
+Example: /mars audit
+```
+
+**When a command or its plain-English form is given**, do that job and stop at its boundary. A command authorizes only its own row: `commit` never pushes, `audit` never edits. Text after the command narrows it (`/mars fix login redirect`). Every rule below still applies.
+
+| Command | Plain English | Do |
+| --- | --- | --- |
+| `plan` | "plan this first" | State goal, scope, files, and risks for the named change. Edit nothing until the user approves. |
+| `fix` | "fix this bug" | Reproduce it with a failing test, fix the cause, and show the passing output. Do not commit. |
+| `audit` | "check the repo for private stuff" | Run preflight with `--all` and with `--history`, review the hits, and report. Change nothing. |
+| `hook` | "install the MARS hook" | Run preflight with `--install-hook` in this repo. `hook off` runs `--uninstall-hook`. |
+| `commit` | "commit this" | Scan, then make one commit, or several if the changes are unrelated. Do not push. |
+| `push` | "push it" | Push committed work, then check the remote, the pipeline, and the live URL. If there are uncommitted changes, ask first. |
+| `release` | "release it" | Show the version, tag, target commit, and notes. Publish only after the user approves. |
+| `undo` | "undo the last commit" | If pushed, `git revert`. If local only, offer to keep or discard the changes and ask before discarding. |
+| `leak` | "I committed a secret" | Tell the user to revoke the key first. Then follow `references/git-recovery.md`, asking before any history rewrite. |
+| `credits` | "remove AI attribution" | Run preflight with `--history` and list the commits. Explain that rewriting changes commit ids and needs a force push, then ask before following `references/git-recovery.md`. |
+| `polish` | "polish this repo" | Apply section 9 to the README and the GitHub About fields. Show the changes before publishing them. |
+| `private` | "make the repo private" | Give the hosting warning from section 8 and ask before changing visibility. |
 
 ### 1. Mode Awareness & Governance
 - **Exploration vs. Execution:** During brainstorming, architecture discussions, or UI ideation, bring diverse, creative, and ambitious proposals freely without letting code-hygiene rules limit your thinking. Once writing, modifying, auditing, or committing code, strictly enforce every rule below.
@@ -52,8 +84,11 @@ description: Enforce end-to-end senior engineering discipline, surgical diffs, s
   ```bash
   bash ~/.claude/skills/mars/scripts/preflight.sh          # staged files
   bash ~/.claude/skills/mars/scripts/preflight.sh --all    # every tracked file
+  bash ~/.claude/skills/mars/scripts/preflight.sh --history  # every commit message on this branch
   ```
-  It exits 1 when anything is flagged (private paths, secret patterns, machine paths, files over 5 MB, internal README lines) and reports secret hits as `file:line` only, so values are never printed. The script lives in this skill's own `scripts/` folder: `~/.claude/skills/mars` for Claude Code, `~/.agents/skills/mars` for Codex, or wherever your agent installed it. Requires bash (Git Bash on Windows).
+  It exits 1 when anything is flagged (private paths, secret patterns, machine paths, files over 5 MB, internal README lines, photos with GPS coordinates; in messages, AI attribution and secrets) and reports secret hits as `file:line` only, so values are never printed. The script lives in this skill's own `scripts/` folder: `~/.claude/skills/mars` for Claude Code, `~/.agents/skills/mars` for Codex, or wherever your agent installed it. Requires bash (Git Bash on Windows); the photo check also needs perl and says so when it cannot run.
+- **Strip Photo Locations With Consent:** For an `[image-gps]` hit, never print the coordinates. Ask before editing the image, since re-saving can also change quality or remove other metadata. If it was already pushed, say the location is public and removing it from the latest commit does not remove it from history.
+- **Install the Hook Only When Asked:** When the user asks for automatic scanning, run the same script with `--install-hook` from the target repo. It adds local `pre-commit` and `commit-msg` hooks and refuses to replace existing ones; relay the lines it prints instead of overwriting anything. Never bypass the hook with `--no-verify` unless the user says to. `--uninstall-hook` removes it.
 - **Evaluate scripts/ Folders With Judgment:** The scanner does not flag `scripts/` by path because many projects rely on build or utility scripts. Inspect any scripts/ directory manually: keep legitimate project tooling, and exclude one-off scratch scripts or temporary test files.
 - **Block Internal & Design Artifacts:** Keep internal files out of the repository, including design-tool folders (`.impeccable/`), client briefs, raw media, asset-creation tools and source files, personal notes, debug logs, and `.bak` backups. Add them to `.gitignore`; if already tracked, `git rm --cached <path>` (the file stays on disk). Untracking does not remove a file from history; see `references/git-recovery.md` to purge it.
 - **Never Read or Expose Secrets:** Never open, read, or print `.env`, `.pem`, `.key`, SSH keys, or credential files unless explicitly directed.
