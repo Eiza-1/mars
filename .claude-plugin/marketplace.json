@@ -1,0 +1,21 @@
+{
+  "name": "mars",
+  "owner": {
+    "name": "Tony Ndidi"
+  },
+  "description": "MARS: engineering, git, and release rules for coding agents.",
+  "plugins": [
+    {
+      "name": "mars",
+      "source": "./",
+      "version": "1.5.0",
+      "description": "Agent rules and a scanner for small diffs, no leaked secrets, no AI attribution, safe git, and verified deploys.",
+      "author": {
+        "name": "Tony Ndidi"
+      },
+      "homepage": "https://eiza-1.github.io/mars/",
+      "repository": "https://github.com/Eiza-1/mars",
+      "license": "MIT"
+    }
+  ]
+}

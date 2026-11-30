@@ -40,8 +40,9 @@ Example: /mars audit
 | `update` | "update mars" | Run the check, then the update if a newer version exists (see Managing MARS). Report both versions and say to start a new session. |
 | `uninstall` | "uninstall mars" | Name the folder to be removed and ask first. Mention that hooks in repos stay until `--uninstall-hook` is run there. |
 
-**Managing MARS:** Use the method that matches this skill's own folder.
-- **The folder contains `.git`:** it is a working copy. Offer `git pull --ff-only` for an update, and never delete it.
+**Managing MARS:** Use the first method that matches this skill's own folder.
+- **The path contains `plugins/cache`:** it is a Claude Code plugin. Find its id with `claude plugin list`, then run `claude plugin update <id>` or `claude plugin uninstall <id>`.
+- **The folder is inside a git checkout:** it is a working copy. Offer `git pull --ff-only` for an update, and never delete it.
 - **Claude Code:** `curl -fsSL https://eiza-1.github.io/mars/install.sh | bash -s -- --check`, then `--update` or `--uninstall`.
 - **Codex:** the same with `https://eiza-1.github.io/mars/codex.sh`.
 - **Any other agent:** `npx skills update mars -g` or `npx skills remove mars -g -a <agent>`.
@@ -92,11 +93,11 @@ Example: /mars audit
 ### 6. Security, Secrets & Internal File Audit
 - **Run Check Script First:** Before staging or committing, run the bundled scanner from the repo root and review its output. It finds candidates; you decide.
   ```bash
-  bash ~/.claude/skills/mars/scripts/preflight.sh          # staged files
-  bash ~/.claude/skills/mars/scripts/preflight.sh --all    # every tracked file
-  bash ~/.claude/skills/mars/scripts/preflight.sh --history  # every commit message on this branch
+  bash <skill-dir>/scripts/preflight.sh            # staged files
+  bash <skill-dir>/scripts/preflight.sh --all      # every tracked file
+  bash <skill-dir>/scripts/preflight.sh --history  # every commit message on this branch
   ```
-  It exits 1 when anything is flagged (private paths, secret patterns, machine paths, files over 5 MB, internal README lines, photos with GPS coordinates; in messages, AI attribution and secrets) and reports secret hits as `file:line` only, so values are never printed. The script lives in this skill's own `scripts/` folder: `~/.claude/skills/mars` for Claude Code, `~/.agents/skills/mars` for Codex, or wherever your agent installed it. Requires bash (Git Bash on Windows); the photo check also needs perl and says so when it cannot run.
+  It exits 1 when anything is flagged (private paths, secret patterns, machine paths, files over 5 MB, internal README lines, photos with GPS coordinates; in messages, AI attribution and secrets) and reports secret hits as `file:line` only, so values are never printed. Replace `<skill-dir>` with the folder this SKILL.md was loaded from, and quote it if it contains spaces: `~/.claude/skills/mars` for Claude Code, `~/.agents/skills/mars` for Codex, or a versioned folder when installed as a plugin. Requires bash (Git Bash on Windows); the photo check also needs perl and says so when it cannot run.
 - **Strip Photo Locations With Consent:** For an `[image-gps]` hit, never print the coordinates. Ask before editing the image, since re-saving can also change quality or remove other metadata. If it was already pushed, say the location is public and removing it from the latest commit does not remove it from history.
 - **Install the Hook Only When Asked:** When the user asks for automatic scanning, run the same script with `--install-hook` from the target repo. It adds local `pre-commit` and `commit-msg` hooks and refuses to replace existing ones; relay the lines it prints instead of overwriting anything. Never bypass the hook with `--no-verify` unless the user says to. `--uninstall-hook` removes it.
 - **Evaluate scripts/ Folders With Judgment:** The scanner does not flag `scripts/` by path because many projects rely on build or utility scripts. Inspect any scripts/ directory manually: keep legitimate project tooling, and exclude one-off scratch scripts or temporary test files.
