@@ -16,6 +16,7 @@ Check:   audit, hook
 Ship:    commit, push, release
 Rescue:  undo, leak, credits
 Present: polish, private
+MARS:    update, uninstall
 
 Example: /mars audit
 ```
@@ -36,6 +37,15 @@ Example: /mars audit
 | `credits` | "remove AI attribution" | Run preflight with `--history` and list the commits. Explain that rewriting changes commit ids and needs a force push, then ask before following `references/git-recovery.md`. |
 | `polish` | "polish this repo" | Apply section 9 to the README and the GitHub About fields. Show the changes before publishing them. |
 | `private` | "make the repo private" | Give the hosting warning from section 8 and ask before changing visibility. |
+| `update` | "update mars" | Run the check, then the update if a newer version exists (see Managing MARS). Report both versions and say to start a new session. |
+| `uninstall` | "uninstall mars" | Name the folder to be removed and ask first. Mention that hooks in repos stay until `--uninstall-hook` is run there. |
+
+**Managing MARS:** Use the method that matches this skill's own folder.
+- **The folder contains `.git`:** it is a working copy. Offer `git pull --ff-only` for an update, and never delete it.
+- **Claude Code:** `curl -fsSL https://eiza-1.github.io/mars/install.sh | bash -s -- --check`, then `--update` or `--uninstall`.
+- **Codex:** the same with `https://eiza-1.github.io/mars/codex.sh`.
+- **Any other agent:** `npx skills update mars -g` or `npx skills remove mars -g -a <agent>`.
+- **No bash on Windows:** `& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Eiza-1/mars/main/install.ps1))) -Check`, with `-Update`, `-Uninstall`, or `-Agent codex` as needed.
 
 ### 1. Mode Awareness & Governance
 - **Exploration vs. Execution:** During brainstorming, architecture discussions, or UI ideation, bring diverse, creative, and ambitious proposals freely without letting code-hygiene rules limit your thinking. Once writing, modifying, auditing, or committing code, strictly enforce every rule below.
