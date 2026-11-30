@@ -13,7 +13,7 @@ REPO="Eiza-1/mars"
 BRANCH="main"
 RAW="https://raw.githubusercontent.com/$REPO/$BRANCH"
 TARBALL="https://codeload.github.com/$REPO/tar.gz/refs/heads/$BRANCH"
-FILES="SKILL.md VERSION LICENSE scripts references"
+SKILL="skills/mars"
 
 die() { echo "MARS: $*" >&2; exit 1; }
 
@@ -40,15 +40,14 @@ do_install() {
   trap 'rm -rf "$tmp"' EXIT
   curl -fsSL "$TARBALL" | tar -xz -C "$tmp" || die "download failed."
   src="$tmp/mars-$BRANCH"
-  [ -f "$src/SKILL.md" ] || die "downloaded archive has no SKILL.md."
+  [ -f "$src/$SKILL/SKILL.md" ] || die "downloaded archive has no SKILL.md."
 
   # Build the new copy next to the old one so a failed copy never leaves a half-installed skill.
   staging="$DEST.new"
   rm -rf "$staging"
   mkdir -p "$staging"
-  for f in $FILES; do
-    [ -e "$src/$f" ] && cp -R "$src/$f" "$staging/"
-  done
+  cp -R "$src/$SKILL/." "$staging/"
+  cp "$src/VERSION" "$src/LICENSE" "$staging/"
   chmod +x "$staging/scripts/"*.sh 2>/dev/null || true
   rm -rf "$DEST"
   mv "$staging" "$DEST"

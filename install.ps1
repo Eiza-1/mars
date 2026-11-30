@@ -30,7 +30,7 @@ else {
 }
 $Raw = "https://raw.githubusercontent.com/$Repo/$Branch"
 $Zip = "https://codeload.github.com/$Repo/zip/refs/heads/$Branch"
-$Files = @('SKILL.md', 'VERSION', 'LICENSE', 'scripts', 'references')
+$Skill = Join-Path 'skills' 'mars'
 
 function Get-InstalledVersion {
     $file = Join-Path $Dest 'VERSION'
@@ -59,16 +59,14 @@ function Install-Mars {
         Invoke-WebRequest -UseBasicParsing -Uri $Zip -OutFile $archive
         Expand-Archive -Path $archive -DestinationPath $tmp
         $src = Join-Path $tmp "mars-$Branch"
-        if (-not (Test-Path (Join-Path $src 'SKILL.md'))) { throw 'MARS: downloaded archive has no SKILL.md.' }
+        if (-not (Test-Path (Join-Path (Join-Path $src $Skill) 'SKILL.md'))) { throw 'MARS: downloaded archive has no SKILL.md.' }
 
         # Build the new copy next to the old one so a failed copy never leaves a half-installed skill.
         $staging = "$Dest.new"
         if (Test-Path $staging) { Remove-Item -Recurse -Force $staging }
         New-Item -ItemType Directory -Path $staging -Force | Out-Null
-        foreach ($f in $Files) {
-            $item = Join-Path $src $f
-            if (Test-Path $item) { Copy-Item -Recurse -Path $item -Destination $staging }
-        }
+        Copy-Item -Recurse -Path (Join-Path (Join-Path $src $Skill) '*') -Destination $staging
+        foreach ($f in 'VERSION', 'LICENSE') { Copy-Item -Path (Join-Path $src $f) -Destination $staging }
         if (Test-Path $Dest) { Remove-Item -Recurse -Force $Dest }
         Move-Item -Path $staging -Destination $Dest
     }
