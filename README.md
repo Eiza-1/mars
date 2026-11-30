@@ -1,30 +1,26 @@
 # MARS
 
-An Agent Skill for Claude Code, Codex, and other coding agents that holds them to senior engineering habits on real projects: small, scoped diffs; no secrets or internal files in the repo; no AI attribution in your history; commit messages that match your history and explain why; safe reverts; and builds and deploys checked before anything is called done.
+<img src="docs/banner.svg" alt="MARS wordmark beside a rust-colored planet" width="100%">
 
-Site: https://eiza-1.github.io/mars/
+An Agent Skill that holds coding agents to small diffs and verified work, and keeps secrets, private files, and AI signatures out of your repo.
+
+[Website and live demo](https://eiza-1.github.io/mars/) | [Read the rules](SKILL.md)
 
 ## Install
 
-MARS is a standard Agent Skill (a folder with a `SKILL.md`), so any skills-aware coding agent can load it.
-
-### Claude Code
-
-macOS, Linux, or Windows (Git Bash):
+**Claude Code** on macOS, Linux, or Windows (Git Bash):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Eiza-1/mars/main/install.sh | bash
 ```
 
-Windows (PowerShell):
+**Claude Code** on Windows (PowerShell):
 
 ```powershell
 irm https://raw.githubusercontent.com/Eiza-1/mars/main/install.ps1 | iex
 ```
 
-Installs to `~/.claude/skills/mars` (or `$CLAUDE_CONFIG_DIR/skills/mars` if you set that variable).
-
-### Codex
+**Codex**: the same scripts with an agent option.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Eiza-1/mars/main/install.sh | bash -s -- --agent codex
@@ -34,11 +30,7 @@ curl -fsSL https://raw.githubusercontent.com/Eiza-1/mars/main/install.sh | bash 
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/Eiza-1/mars/main/install.ps1))) -Agent codex
 ```
 
-Installs to `~/.agents/skills/mars`, the folder Codex loads personal skills from.
-
-### Other agents
-
-GitHub Copilot, Cursor, Gemini CLI, Antigravity, OpenCode, Pi, Hermes Agent, Replit, Windsurf, Kiro, Cline, Roo Code, Goose, Amp, and more, through the open-source [skills CLI](https://github.com/vercel-labs/skills) (needs Node.js):
+**Other agents** (Cursor, GitHub Copilot, Gemini CLI, Antigravity, OpenCode, Pi, Hermes Agent, Replit, Windsurf, Kiro, Cline, Roo Code, Goose, Amp, and more) through the open-source [skills CLI](https://github.com/vercel-labs/skills), which needs Node.js:
 
 ```bash
 npx skills add Eiza-1/mars -g -a <agent>     # for example -a cursor, -a github-copilot, -a gemini-cli
@@ -46,28 +38,77 @@ npx skills add Eiza-1/mars -g -a <agent>     # for example -a cursor, -a github-
 
 `-g` installs for your user account; leave it out to install into the current project only.
 
-Start a new session afterwards; the agent loads MARS when you write code, commit, push, or deploy.
+Start a new session afterwards. To read the scripts before running them: [install.sh](install.sh), [install.ps1](install.ps1).
 
-## Check for updates, update, uninstall
+## Use
 
-Claude Code (add `--agent codex` or `-Agent codex` for Codex):
+The agent loads MARS when it writes code, commits, pushes, or deploys. Ask for what you need, or call it with `/mars` in Claude Code:
 
-| Action | macOS, Linux, Git Bash | PowerShell |
-| --- | --- | --- |
-| Check for updates | `curl -fsSL https://raw.githubusercontent.com/Eiza-1/mars/main/install.sh \| bash -s -- --check` | `& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Eiza-1/mars/main/install.ps1))) -Check` |
-| Update | `curl -fsSL https://raw.githubusercontent.com/Eiza-1/mars/main/install.sh \| bash -s -- --update` | `& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Eiza-1/mars/main/install.ps1))) -Update` |
-| Uninstall | `curl -fsSL https://raw.githubusercontent.com/Eiza-1/mars/main/install.sh \| bash -s -- --uninstall` | `& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Eiza-1/mars/main/install.ps1))) -Uninstall` |
+| You say | MARS has the agent |
+| --- | --- |
+| "commit this" | scan staged files, match your commit style, and write one commit under your name |
+| "undo the last commit" | use `git revert` on pushed work instead of rewriting shared history |
+| "check the repo for private stuff" | scan every tracked file and report what should not be public |
+| "make the repo private" | warn first that free GitHub Pages will stop, and list other hosts |
+| "polish this repo" | order the README for developers and prepare the GitHub description and topics |
 
-Other agents: `npx skills ls -g` lists what is installed, `npx skills update mars -g` updates, `npx skills remove mars -g -a <agent>` uninstalls.
+The scanner also runs on its own, from the root of any repo (path shown for Claude Code):
 
-Read a script before piping it into a shell if you prefer: [install.sh](install.sh), [install.ps1](install.ps1).
+```console
+$ bash ~/.claude/skills/mars/scripts/preflight.sh
+MARS preflight: checking 3 staged files
+  [private-path] .env
+  [private-path] .impeccable/state.json
+  [content] src/config.ts:1
+MARS: review the items above. Keep private ones out (.gitignore + git rm --cached).
+```
 
-## What is in the skill
+It exits 1 when anything is flagged, so it can serve as a pre-commit hook. Suspected secrets are reported as `file:line` only. Add `--all` to check every tracked file.
 
-- `SKILL.md`: the rules the agent follows, from planning and scope through code style, testing, secrets, attribution, git, and release to how the repository is presented.
-- `scripts/preflight.sh`: a scanner the agent runs before committing. It flags private paths (`.env`, design-tool folders, briefs, keys), secret patterns, machine-specific paths, files over 5 MB, and internal notes in READMEs. Secret hits are reported as `file:line` only. Exit code 1 when anything is flagged, so it also works as a pre-commit hook.
-- `references/git-recovery.md`: exact commands for purging files from history, removing attribution trailers, cleaning up after a rewrite, and restoring GitHub Pages.
+## How it works
 
-## Licence
+```mermaid
+flowchart LR
+    A[Plan the change] --> B[Edit only what the task needs]
+    B --> C[Run tests and build]
+    C --> D{preflight.sh}
+    D -- flagged --> E[Unstage or ignore]
+    E --> D
+    D -- clean --> F[Commit when asked]
+    F --> G[Push when asked]
+    G --> H[Check the live deploy]
+```
 
-MIT
+| File | Purpose |
+| --- | --- |
+| [SKILL.md](SKILL.md) | The ten rule groups the agent follows |
+| [scripts/preflight.sh](scripts/preflight.sh) | Flags private paths, secret patterns, machine paths, files over 5 MB, and internal notes in READMEs |
+| [references/git-recovery.md](references/git-recovery.md) | Commands for purging files from history, removing attribution trailers, and restoring GitHub Pages |
+
+## Update, check, uninstall
+
+Scripts are for Claude Code and Codex. Pass an option after `bash -s --`, or after the PowerShell script block:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Eiza-1/mars/main/install.sh | bash -s -- --check
+```
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Eiza-1/mars/main/install.ps1))) -Check
+```
+
+| Action | Bash | PowerShell | Other agents |
+| --- | --- | --- | --- |
+| Check for updates | `--check` | `-Check` | |
+| Update | `--update` | `-Update` | `npx skills update mars -g` |
+| Uninstall | `--uninstall` | `-Uninstall` | `npx skills remove mars -g -a <agent>` |
+| Target Codex | `--agent codex` | `-Agent codex` | |
+
+| Agent | Install folder |
+| --- | --- |
+| Claude Code | `~/.claude/skills/mars`, or `$CLAUDE_CONFIG_DIR/skills/mars` if that variable is set |
+| Codex | `~/.agents/skills/mars` |
+
+## License
+
+[MIT](LICENSE)
