@@ -1,0 +1,18 @@
+{
+  "name": "mars",
+  "displayName": "MARS",
+  "version": "1.5.0",
+  "description": "Rules that hold Claude to small diffs, private files kept out, commits under your name, safe git, and verified deploys.",
+  "author": {
+    "name": "Tony Ndidi"
+  },
+  "homepage": "https://eiza-1.github.io/mars/",
+  "repository": "https://github.com/Eiza-1/mars",
+  "license": "MIT",
+  "keywords": [
+    "git",
+    "commits",
+    "code-quality",
+    "release"
+  ]
+}
