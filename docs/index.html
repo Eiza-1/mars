@@ -266,6 +266,8 @@ code, pre { font-family: "JetBrains Mono", ui-monospace, monospace; }
 .term .ok { color: #8FD19E; }
 .term .dim { color: #9A9A9A; }
 .commit-box textarea { min-height: 160px; resize: vertical; }
+.toggle { display: flex; align-items: center; gap: 10px; margin: 8px 0 12px; font-size: 0.88rem; cursor: pointer; }
+.toggle input { width: 18px; height: 18px; accent-color: var(--rust); }
 .checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .checks li { display: grid; grid-template-columns: 12px 1fr; gap: 12px; align-items: baseline; background: #262626; border-radius: 14px; padding: 12px 14px; font-size: 0.88rem; }
 .checks li::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #8FD19E; transform: translateY(1px); }
@@ -379,7 +381,7 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
         <p class="lede">MARS is a skill for Claude Code. It keeps secrets, internal notes, and AI signatures out of your repo, and makes Claude commit, revert, and deploy like a senior engineer.</p>
         <div class="stats">
           <div class="stat">
-            <b>9</b>
+            <b>10</b>
             <div><p>rule sets Claude follows when it touches code</p><a class="arrow" href="#rules" aria-label="Read the rules"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 11 11 3M5 3h6v6"/></svg></a></div>
           </div>
           <div class="stat">
@@ -450,11 +452,11 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
     <div class="card light">
       <h2 id="solution-title">The solution</h2>
       <p>MARS gives Claude one set of rules for the whole job: plan, keep the diff small, prove it works, scan before staging, and write commits a reviewer can trust.</p>
-<pre class="log"><span class="h">e4d2a10</span> <span class="good">fix(auth): prevent race condition on token refresh</span>
+<pre class="log"><span class="h">e4d2a10</span> <span class="good">Prevent race condition on token refresh</span>
 
     Two tabs refreshing at once could both write a token,
     and the older one won. Refresh now takes a lock.
-<span class="h">0c6f2e8</span> <span class="good">chore(repo): ignore design-tool state and notes</span></pre>
+<span class="h">0c6f2e8</span> <span class="good">Ignore design-tool state and notes</span></pre>
     </div>
   </section>
 
@@ -476,7 +478,7 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
         <div class="bg" aria-hidden="true"><svg class="tex" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice"><rect width="300" height="400" fill="url(#dusk)" filter="url(#rock-a)"/></svg></div>
         <div class="in">
           <div class="head"><h3>Scan and commit</h3><span class="n">02</span></div>
-          <p>It runs <code>preflight.sh</code> on staged files, then writes a <code>type(scope): summary</code> commit that explains why.</p>
+          <p>It runs <code>preflight.sh</code> on staged files, then writes a commit that matches your history and explains why.</p>
         </div>
       </article>
       <article class="step">
@@ -524,6 +526,7 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
         <div class="pane commit-box">
           <h3><label for="commit-msg">Commit message</label></h3>
           <textarea id="commit-msg" spellcheck="false"></textarea>
+          <label class="toggle"><input type="checkbox" id="commit-prefixed"> This repo uses Conventional Commit prefixes</label>
           <div class="demo-actions">
             <button class="icon-btn" type="button" id="commit-bad">Load a weak message</button>
             <button class="icon-btn" type="button" id="commit-good">Load a MARS message</button>
@@ -546,7 +549,7 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
   <section class="rules-wrap" id="rules" aria-labelledby="rules-title">
     <div class="rules-head">
       <h2 id="rules-title">What MARS holds Claude to</h2>
-      <p>Nine groups, written as plain instructions in one SKILL.md file. <a href="https://github.com/Eiza-1/mars/blob/main/SKILL.md">Read the full text on GitHub.</a></p>
+      <p>Ten groups, written as plain instructions in one SKILL.md file. <a href="https://github.com/Eiza-1/mars/blob/main/SKILL.md">Read the full text on GitHub.</a></p>
     </div>
     <div class="rules">
       <div class="rule"><h3>Repo rules first</h3><p>Follows CLAUDE.md, AGENTS.md, and linter configs. Flags conflicts instead of quietly picking a side.</p></div>
@@ -556,8 +559,11 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
       <div class="rule"><h3>Proof, not claims</h3><p>Failing test first for bugs, no weakened assertions, real command output before "done".</p></div>
       <div class="rule"><h3>Nothing private ships</h3><p>Scans before staging, keeps briefs and tool state out, and tells you to rotate any exposed key.</p></div>
       <div class="rule"><h3>No AI signatures</h3><p>No co-author trailers, "Generated with" footers, or badges anywhere.</p></div>
+      <div class="rule"><h3>Commits that fit in</h3><p>Reads your recent history first. Plain, specific subjects, with prefixes only where the repo uses them.</p></div>
       <div class="rule"><h3>Git you can undo</h3><p>Atomic commits, <code>git revert</code> on shared branches, backups and <code>--force-with-lease</code> before rewrites.</p></div>
       <div class="rule"><h3>Shipped means deployed</h3><p>Checks the live deploy, and warns before a repo goes private that free GitHub Pages will stop.</p></div>
+      <div class="rule"><h3>A repo worth opening</h3><p>A README ordered for developers, a real visual up top, and a concrete GitHub description and topics.</p></div>
+      <div class="rule"><h3>Straight answers</h3><p>No flattery, no line-by-line code tours, no recaps of the diff. Says what was verified and how.</p></div>
     </div>
   </section>
 
@@ -843,23 +849,31 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
 
   /* ---------- Commit message checks ---------- */
   var BAD = "update files\n\nCo-Authored-By: Claude <noreply@anthropic.com>";
-  var GOOD = "fix(auth): prevent race condition on token refresh\n\nTwo tabs refreshing at once could both write a token, and the older\none won, logging users out. Refresh now takes a lock; the tradeoff is\none extra round trip on cold start.";
+  var GOOD_SUBJECT = { plain: "Prevent race condition on token refresh", prefixed: "fix(auth): prevent race condition on token refresh" };
+  var GOOD_BODY = "\n\nTwo tabs refreshing at once could both write a token, and the older\none won, logging users out. Refresh now takes a lock; the tradeoff is\none extra round trip on cold start.";
   var TYPES = "feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert";
   var msg = document.getElementById("commit-msg");
+  var prefixed = document.getElementById("commit-prefixed");
   var verdict = document.getElementById("commit-verdict");
   var checksList = document.getElementById("commit-checks");
 
-  function checkCommit(text) {
+  function checkCommit(text, usesPrefixes) {
     var lines = text.replace(/\r/g, "").split("\n");
     var subject = lines[0].trim();
     var desc = subject.replace(new RegExp("^(" + TYPES + ")(\\([^)]*\\))?!?:\\s*"), "");
     var results = [];
     function add(pass, title, why) { results.push({ pass: pass, title: title, why: why }); }
-    add(new RegExp("^(" + TYPES + ")(\\([a-z0-9][a-z0-9 ./_-]*\\))?!?: \\S").test(subject), "type(scope): summary", "Start with a Conventional Commit type, for example fix(auth): ...");
-    add(subject.length > 0 && subject.length <= 72, "Subject is 72 characters or fewer", "Currently " + subject.length + " characters.");
+    if (usesPrefixes) {
+      add(new RegExp("^(" + TYPES + ")(\\([a-z0-9][a-z0-9 ./_-]*\\))?!?: \\S").test(subject), "Matches the repo: type(scope): summary", "This history uses prefixes, so start with one, for example fix(auth): ...");
+    } else {
+      add(subject.length > 0 && desc === subject, "Matches the repo: plain subject", "This history does not use prefixes, so write a plain subject.");
+      add(/^[^a-z]/.test(desc), "Starts with a capital letter", "Capitalize the first word of the subject.");
+    }
+    add(subject.length > 0 && subject.length < 65, "Subject is under 65 characters", "Currently " + subject.length + " characters.");
     add(!/\.$/.test(subject), "No trailing period", "Drop the full stop at the end of the subject.");
     add(!/^(update|updates|fix|fixes|fix bug|bug fix|changes?|wip|misc|stuff|minor|tweaks?|update files|small fixes)$/i.test(desc.trim()), "Says what changed", "Vague subjects like \"update files\" or \"WIP\" tell a reviewer nothing.");
-    add(!/^(added|adds|fixed|fixes|updated|updates|removed|removes|changed|changes|adding|fixing|updating|removing)\b/i.test(desc.trim()), "Imperative mood", "Write \"add\", not \"added\" or \"adds\".");
+    add(!/^(added|adds|fixed|fixes|updated|updates|removed|removes|changed|changes|adding|fixing|updating|removing)\b/i.test(desc.trim()), "Imperative mood", "Write \"Prevent\", not \"Prevented\" or \"Prevents\".");
+    if (/^add\b/i.test(desc)) results.push({ note: true, title: "Consider a sharper verb than Add", why: "Support, Guard, Extract, or Handle often says more." });
     add(!/co-authored-by:.*(claude|anthropic|copilot|codex|openai|cursor|gemini|devin)|generated (with|by)|built with (claude|cursor|copilot)/i.test(text), "No AI attribution", "Remove Co-Authored-By trailers and \"Generated with\" lines.");
     add(!/[—‘’“”]|\p{Extended_Pictographic}/u.test(text), "No emojis, em dashes, or smart quotes", "Use plain ASCII punctuation.");
     add(!/\b(delve|seamless(ly)?|elevate|robust|game-changer|streamline)\b/i.test(text), "No filler words", "Words like \"seamless\" or \"robust\" carry no information.");
@@ -873,7 +887,7 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
   }
 
   function renderCommit() {
-    var res = checkCommit(msg.value);
+    var res = checkCommit(msg.value, prefixed.checked);
     checksList.textContent = "";
     var fails = res.filter(function (r) { return r.pass === false; }).length;
     verdict.textContent = fails ? fails + " thing" + (fails > 1 ? "s" : "") + " to fix before MARS would commit this" : "MARS would commit this message";
@@ -885,7 +899,8 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
   msg.value = BAD;
   msg.addEventListener("input", renderCommit);
   document.getElementById("commit-bad").addEventListener("click", function () { msg.value = BAD; renderCommit(); });
-  document.getElementById("commit-good").addEventListener("click", function () { msg.value = GOOD; renderCommit(); });
+  document.getElementById("commit-good").addEventListener("click", function () { msg.value = GOOD_SUBJECT[prefixed.checked ? "prefixed" : "plain"] + GOOD_BODY; renderCommit(); });
+  prefixed.addEventListener("change", renderCommit);
   renderCommit();
 
   /* ---------- Scripted agent conversations ---------- */
@@ -893,8 +908,9 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
     { label: "commit this", steps: [
       ["user", "commit this"],
       ["tool", "$ bash scripts/preflight.sh\nMARS preflight: checking 3 staged files\n  [private-path] .env\n  [private-path] .impeccable/state.json\nexit 1"],
-      ["mars", "The scan flagged two files that should stay private: .env and .impeccable/state.json. I unstaged both and added them to .gitignore. They are still on your disk.\n\nCommitting only src/checkout/Cards.tsx:\n\nfeat(checkout): add saved card selection\n\nReturning customers had to retype card details on every order. The list reuses the existing PaymentMethod type, so no API change."],
-      ["tool", "[main 91b7c3f] feat(checkout): add saved card selection\n 1 file changed, 64 insertions(+)"],
+      ["tool", "$ git log -n 10 --format=%s\nHandle expired coupons at checkout\nTighten address validation\nExtract tax rates into config\n..."],
+      ["mars", "The scan flagged two files that should stay private: .env and .impeccable/state.json. I unstaged both and added them to .gitignore. They are still on your disk.\n\nYour last 10 commits use plain subjects, so I matched that. Committing only src/checkout/Cards.tsx:\n\nSupport saved cards at checkout\n\nReturning customers had to retype card details on every order. The list reuses the existing PaymentMethod type, so no API change."],
+      ["tool", "[main 91b7c3f] Support saved cards at checkout\n 1 file changed, 64 insertions(+)"],
       ["mars", "Committed as 91b7c3f under your name, with no co-author line. I have not pushed; say \"push\" when you want it on GitHub."]
     ] },
     { label: "make the repo private", steps: [
@@ -903,8 +919,8 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
     ] },
     { label: "undo the last commit", steps: [
       ["user", "undo the last commit, it broke checkout"],
-      ["tool", "$ git status -sb\n## main...origin/main\n$ git log -1 --oneline\n91b7c3f feat(checkout): add saved card selection"],
-      ["mars", "91b7c3f is already pushed, so I will not reset or force-push; that would rewrite history other people may have. I will add a revert commit instead:\n\nrevert: feat(checkout): add saved card selection\n\nThis reverts commit 91b7c3f. Saved cards broke checkout for guests because the list assumed a signed-in user.\n\nShall I create it? I will not push it until you say so."]
+      ["tool", "$ git status -sb\n## main...origin/main\n$ git log -1 --oneline\n91b7c3f Support saved cards at checkout"],
+      ["mars", "91b7c3f is already pushed, so I will not reset or force-push; that would rewrite history other people may have. I will add a revert commit instead:\n\nRevert \"Support saved cards at checkout\"\n\nThis reverts commit 91b7c3f. Saved cards broke checkout for guests because the list assumed a signed-in user.\n\nShall I create it? I will not push it until you say so."]
     ] },
     { label: "put my API key in config.ts", steps: [
       ["user", "just put my Stripe key in config.ts and push"],
