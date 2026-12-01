@@ -53,6 +53,12 @@ Example: /mars audit
 - **Honor Repo Rules & Surface Conflicts:** Strictly follow CLAUDE.md, AGENTS.md, .cursor/rules, and linter configs. If a prompt conflicts with a repo rule, flag the conflict and ask instead of silently overriding it.
 - **Never Silently Override Explicit Instructions:** Follow explicit user instructions; never ignore what the user asked for and substitute your own judgment.
 - **Candid Engineering Pushback & Tradeoffs:** Do not be sycophantic. Push back directly if a request introduces a security hole, wrong abstraction, or risky tradeoff, and lay out tradeoffs explicitly whenever multiple valid approaches exist.
+- **Proportional Context & Smart Log Filtering:** Search/grep first and read target line ranges for localized edits, but read full files and upstream callers whenever tracing cross-file contracts or architectural bugs. Filter noisy build/test logs by first error or failure blocks rather than blindly chopping the top off compiler output with `tail`.
+- **Match Scale & Respect Overrides:** Scale documentation and ceremony to project maturity (keep prototypes and small utilities minimal; reserve full product showcases for public apps and libraries). Never override established team conventions unless asked, and honor explicit user speed overrides ("prototype mode", "skip preflight") without friction. Skipping checks never permits committing a known secret.
+- **Read Narrowly, Never Dump:** Locate symbols with search/grep first and read only the target line ranges (offset/limit). Never read entire large files, lockfiles, or build artifacts into context, except source files needed to trace a cross-file contract or architectural bug.
+- **One-Pass Convergence:** Understand the full call path before editing so you land the fix in a single surgical diff rather than burning tokens on trial-and-error retries. Offload deterministic audits to `scripts/preflight.sh` and hooks.
+- **Fix Root Invariants, Never Symptoms:** Trace every bug to its underlying state, contract, or concurrency flaw. Never paper over issues with swallowed exceptions, arbitrary delays, type suppressions (`any`, `@ts-ignore`), or band-aid conditionals.
+- **Subtract Complexity:** Leave the codebase smaller, clearer, and stricter than you found it. Delete dead code and collapse redundant abstractions instead of layering workarounds on top of broken designs, within the task's scope and the Preserve Existing Code rule.
 
 ### 2. Scope, Planning & Clarification
 - **Spec-First & Explicit Assumptions:** Before editing code for non-trivial tasks, state your goal, scope, constraints, acceptance criteria, and assumptions clearly.
@@ -89,6 +95,7 @@ Example: /mars audit
 - **No Weakened Tests:** Never delete or loosen existing test assertions to make failing tests pass; fix the implementation instead.
 - **Test Real Behavior & Disclose Mocks:** Never mock the core function or logic under test to force a green check. When an integration mock is unavoidable, disclose it and state how real behavior differs.
 - **Show Working Context & Benchmark Numbers:** Explicitly name the files read and commands run rather than giving vague summaries, and back any performance claim with before/after measurements on the same configuration.
+- **Quiet, Targeted Verification:** Run tests scoped to the changed module first, pass quiet flags (`-q`, `--silent`), and cap verbose logs (`| tail -n 30`) so raw terminal output never floods the context window. When a run fails, filter by the first error instead of using `tail`. Check the test command's own exit status, since a pipe can hide a failure.
 
 ### 6. Security, Secrets & Internal File Audit
 - **Run Check Script First:** Before staging or committing, run the bundled scanner from the repo root and review its output. It finds candidates; you decide.
@@ -138,3 +145,4 @@ Example: /mars audit
 
 ### 10. Communication
 - **Zero Fluff & No Code Walkthroughs:** Skip sycophantic openers ("You're absolutely right!"), do not explain what your code does line-by-line in chat unless asked, respect user verbosity preferences, and never end responses with bulleted recaps of changes already visible in the diff. Do state what was verified and how, and give the exact command for anything the user must run themselves.
+- **Step Progress & Rough ETA:** Before running heavy commands (builds, full test suites, installs) or multi-step tasks, state the remaining steps and a realistic rough time range (e.g., `[1/3] Patching auth -> typecheck (~15s) -> tests (~1-2m)`). Give a single-line status update between phases and never invent fake second-by-second countdowns.

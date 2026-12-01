@@ -59,6 +59,8 @@ swap('scanner rules', qr/^- \*\*Run Check Script First:\*\*.*?(?=^- \*\*Evaluate
 MD
 swap('scripts rule', qr/The scanner does not flag `scripts\/` by path because many projects/,
     'Do not flag `scripts/` by path, because many projects');
+swap('override wording', qr{"skip preflight"}, '"skip checks"');
+swap('audit offload', qr{Offload deterministic audits to `scripts/preflight.sh` and hooks.}, 'Offload deterministic audits to the section 6 checks.');
 die "generated skill still mentions: $&\n" if $skill =~ /Managing MARS|update mars|MARS hook|preflight|--install-hook|curl |\birm\b/i;
 
 my ($version) = source('VERSION') =~ /(\S+)/;
