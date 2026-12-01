@@ -54,6 +54,7 @@ swap('scanner rules', qr/^- \*\*Run Check Script First:\*\*.*?(?=^- \*\*Evaluate
   git log -i -E --grep="co-authored-by:|generated with" --format="%h %s"    # AI attribution in past messages
   ```
   The message check also lists human co-authors; keep those. For an audit, review `git ls-files` instead of the staged names. Flag private paths (environment files, keys, credential files, design-tool folders, briefs, invoices), machine-specific paths, files over 5 MB, and internal notes in READMEs.
+- **Check Before Reading Changes:** Before showing a diff or opening untracked files for a commit, list the changed files by name (`git status --short`), stage the intended ones, and run the checks above. If they find a secret, unstage that file and never display the flagged line.
 - **Ask About Photo Locations:** Photos can contain GPS coordinates. Before committing new ones, ask the user whether location data was removed, and never print coordinates.
 MD
 swap('scripts rule', qr/The scanner does not flag `scripts\/` by path because many projects/,
