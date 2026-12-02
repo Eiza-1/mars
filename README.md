@@ -104,6 +104,7 @@ flowchart TD
 | --- | --- |
 | [SKILL.md](skills/mars/SKILL.md) | The ten rule groups the agent follows |
 | [preflight.sh](skills/mars/scripts/preflight.sh) | Flags private paths, secret patterns, machine paths, files over 5 MB, internal notes in READMEs, risky agent configs (MCP servers, hooks, permissions), debug leftovers in pull requests, and AI attribution in commit messages |
+| [mars-setup](skills/mars-setup/SKILL.md) | Plugin only: fits MARS guardrails to a repo without overwriting its existing `.claude/` settings or conventions |
 | [image-gps.pl](skills/mars/scripts/image-gps.pl) | Finds JPEG, PNG, and WebP photos that contain GPS coordinates (needs perl, which Git for Windows includes) |
 | [git-recovery.md](skills/mars/references/git-recovery.md) | Commands for purging files from history, removing attribution trailers, and restoring GitHub Pages |
 
