@@ -79,7 +79,7 @@ MARS preflight: checking 3 staged files
 MARS: review the items above. Keep private ones out (.gitignore + git rm --cached).
 ```
 
-It exits 1 when anything is flagged. Suspected secrets are reported as `file:line` only. Add `--all` to check every tracked file, or `--history` to check past commit messages for AI attribution and secrets.
+It exits 1 when anything is flagged. Suspected secrets are reported as `file:line` only. Add `--all` to check every tracked file, `--changed` to include unstaged and new files, `--pr` to check a branch's files and commit messages before a pull request, or `--history` to check past commit messages for AI attribution and secrets.
 
 To check files and commit messages on every commit in a repo, whether you or an agent makes it, say "install the MARS hook", or run this from that repo:
 
@@ -103,7 +103,7 @@ flowchart TD
 | File | Purpose |
 | --- | --- |
 | [SKILL.md](skills/mars/SKILL.md) | The ten rule groups the agent follows |
-| [preflight.sh](skills/mars/scripts/preflight.sh) | Flags private paths, secret patterns, machine paths, files over 5 MB, internal notes in READMEs, and AI attribution in commit messages |
+| [preflight.sh](skills/mars/scripts/preflight.sh) | Flags private paths, secret patterns, machine paths, files over 5 MB, internal notes in READMEs, risky agent configs (MCP servers, hooks, permissions), debug leftovers in pull requests, and AI attribution in commit messages |
 | [image-gps.pl](skills/mars/scripts/image-gps.pl) | Finds JPEG, PNG, and WebP photos that contain GPS coordinates (needs perl, which Git for Windows includes) |
 | [git-recovery.md](skills/mars/references/git-recovery.md) | Commands for purging files from history, removing attribution trailers, and restoring GitHub Pages |
 
