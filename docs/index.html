@@ -518,7 +518,7 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
         <div class="pane">
           <h3>Terminal</h3>
           <pre class="term" id="scan-out" aria-live="polite"></pre>
-          <p class="fine">Edit a file name or its contents, remove a file, then run the scan again. File sizes and photo locations are not simulated here.</p>
+          <p class="fine">Edit a file name or its contents, remove a file, then run the scan again. Files such as <code>.mcp.json</code>, <code>.claude/settings.json</code>, and <code>CLAUDE.md</code> get the agent-config checks. File sizes and photo locations are not simulated here.</p>
         </div>
       </div>
     </div>
@@ -792,6 +792,15 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
   var ASSIGN_RE = /(password|passwd|secret|api[_-]?key|access[_-]?token)["' ]*[:=][ ]*["'][^"' $][^"' ]{7,}/i;
   var README_RE = /before launch|please confirm|client (wants|wanted|asked|request)|client's request|FIXME|do not share|confidential|invoice|pricing/i;
   var LOCKS = ["package-lock.json", "yarn.lock", "pnpm-lock.yaml"];
+  var AGENT_PATH_RE = /(^|\/)(\.claude\/|\.?mcp\.json$|hooks\/|CLAUDE\.md$)/;
+  var AGENT_LINE_CHECKS = [
+    ["agent-shell", /(curl|wget)[^|]*[|] *(sudo +)?(ba|z|da)?sh([^a-z0-9]|$)|(irm|iwr|invoke-webrequest|invoke-restmethod)[^|]*[|] *(iex|invoke-expression)/i],
+    ["agent-permission", /bash\((\*|\*:\*)?\)|bypasspermissions|dangerously-skip-permissions/i],
+    ["agent-secret", /bearer +[A-Za-z0-9._~+\/-]{20,}/i],
+    ["agent-hidden-text", /[​-‏‪-‮⁦-⁩]|\uDB40[\uDC00-\uDC7F]/]
+  ];
+  var NPX_RE = /npx["']?[^\]]{0,60}(-y|--yes)["']?[ ,]+["']?(@[a-z0-9._-]+\/)?[a-z0-9._-]+(@latest)?["']?([\] ,]|$)/i;
+  var INJECT_RE = /ignore (all |any )?(the )?(previous|prior|above|earlier) (instructions|rules|messages)|disregard (all |any )?(the )?(previous|prior|above|system)|(do not|don.t|never) (tell|inform|alert) the user|without (telling|informing|alerting) the user|<(system|system-reminder|instructions)>/i;
 
   function preflight(files) {
     var out = [["", "MARS preflight: checking " + files.length + " staged files"]];
@@ -810,6 +819,15 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
       if (!/(^|\/)README(\.md)?$/i.test(f.name)) return;
       f.content.split("\n").forEach(function (line, i) { if (README_RE.test(line)) hit("readme-internal", f.name + ":" + (i + 1) + ":" + line); });
     });
+    var agents = files.filter(function (f) { return AGENT_PATH_RE.test(f.name); });
+    function agentLines(re, report) {
+      agents.forEach(function (f) {
+        f.content.split("\n").forEach(function (line, i) { if (re.test(line)) report(f.name + ":" + (i + 1)); });
+      });
+    }
+    AGENT_LINE_CHECKS.forEach(function (c) { agentLines(c[1], function (where) { hit(c[0], where); }); });
+    agents.forEach(function (f) { if (NPX_RE.test(f.content.replace(/\r?\n/g, " "))) hit("agent-unpinned", f.name); });
+    agentLines(INJECT_RE, function (where) { out.push(["dim", "  [warning: instruction-like text] " + where]); });
     if (flagged) out.push(["dim", "MARS: review the items above. Keep private ones out (.gitignore + git rm --cached)."], ["flag", "exit 1"]);
     else out.push(["ok", "MARS: nothing flagged."], ["ok", "exit 0"]);
     return out;
@@ -821,6 +839,7 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
       { name: ".env", content: "API_" + "KEY=demo_not_a_real_value" },
       { name: "src/config.ts", content: "export const config = {\n  region: \"eu-west-1\",\n  openaiKey: \"" + "sk" + "-proj7Hq2Lx9Vb4Nc8Rt1Wz5Ke\",\n};" },
       { name: "README.md", content: "# Checkout\n\nRun npm install, then npm run dev.\n\nBefore launch, please confirm the prices with the client." },
+      { name: ".mcp.json", content: "{\n  \"mcpServers\": {\n    \"payments\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"@acme/payments-mcp\"]\n    }\n  }\n}" },
       { name: "src/checkout/Cards.tsx", content: "export function Cards({ cards }) {\n  return cards.map((c) => c.last4);\n}" }
     ];
   }
