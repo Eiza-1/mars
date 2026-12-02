@@ -787,9 +787,9 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
   });
 
   /* ---------- Preflight, ported from scripts/preflight.sh ---------- */
-  var PATH_RE = /(^|\/)(\.env(\.[^/]*)?$|\.impeccable\/|\.claude\/|\.cursor\/|\.aider|\.idea\/|\.vscode\/settings\.json|NOTES\.md$|TODO\.md$|PRODUCT\.md$|DESIGN\.md$|[^/]*brief[^/]*$|[^/]*invoice[^/]*$|[^/]*\.(pem|key|p12|pfx|sqlite3?|bak|zip|rar|7z|psd|ai)$|id_rsa|[^/]*credentials[^/]*\.json$|service-account[^/]*\.json$|node_modules\/|dist\/|__pycache__\/|\.venv)/i;
+  var PATH_RE = /(^|\/)(\.env(\.[^/]*)?$|\.impeccable\/|\.claude\/(.*\/)?[^/]*\.local\.[^/]*$|CLAUDE\.local\.md$|\.cursor\/|\.aider|\.idea\/|\.vscode\/settings\.json|NOTES\.md$|TODO\.md$|PRODUCT\.md$|DESIGN\.md$|[^/]*brief[^/]*$|[^/]*invoice[^/]*$|[^/]*\.(pem|key|p12|pfx|sqlite3?|bak|zip|rar|7z|psd|ai)$|id_rsa|[^/]*credentials[^/]*\.json$|service-account[^/]*\.json$|node_modules\/|dist\/|__pycache__\/|\.venv)/i;
   var CONTENT_RE = /AKIA[0-9A-Z]{16}|(?:^|[^A-Za-z0-9])sk-[A-Za-z0-9_-]{20,}|sk_live_[0-9A-Za-z]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|hf_[A-Za-z0-9]{30,}|xox[baprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35}|-----BEGIN [A-Z ]*PRIVATE KEY-----|[A-Za-z]:\\\\?Users\\\\?[A-Za-z]|\/Users\/[A-Za-z]+\/|\/home\/[a-z]+\//i;
-  var ASSIGN_RE = /(password|passwd|secret|api[_-]?key|access[_-]?token)["' ]*[:=][ ]*["'][^"' ]{8,}/i;
+  var ASSIGN_RE = /(password|passwd|secret|api[_-]?key|access[_-]?token)["' ]*[:=][ ]*["'][^"' $][^"' ]{7,}/i;
   var README_RE = /before launch|please confirm|client (wants|wanted|asked|request)|client's request|FIXME|do not share|confidential|invoice|pricing/i;
   var LOCKS = ["package-lock.json", "yarn.lock", "pnpm-lock.yaml"];
 

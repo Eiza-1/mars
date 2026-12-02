@@ -101,7 +101,8 @@ report() { # $1 = label, $2 = lines
 
 token_re='AKIA[0-9A-Z]{16}|(^|[^A-Za-z0-9])sk-[A-Za-z0-9_-]{20,}|sk_live_[0-9A-Za-z]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|hf_[A-Za-z0-9]{30,}|xox[baprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35}|-----BEGIN [A-Z ]*PRIVATE KEY-----'
 machine_re='[A-Za-z]:\\\\?Users\\\\?[A-Za-z]|/Users/[A-Za-z]+/|/home/[a-z]+/'
-assign_re="(password|passwd|secret|api[_-]?key|access[_-]?token)[\"' ]*[:=][ ]*[\"'][^\"' ]{8,}"
+# A value starting with $ is a reference such as ${API_KEY}, which MCP and CI configs use instead of the secret.
+assign_re="(password|passwd|secret|api[_-]?key|access[_-]?token)[\"' ]*[:=][ ]*[\"'][^\"' \$][^\"' ]{7,}"
 remark_re="before launch|please confirm|client (wants|wanted|asked|request)|client's request|do not share|confidential"
 # Matches tool identities rather than bare names, so people called Claude or Devin are not flagged.
 ai_re='co-authored-by:.*(noreply@anthropic\.com|[+]copilot@users\.noreply\.github\.com|cursoragent@cursor\.com|(noreply|codex)@openai\.com|aider@aider\.chat|(devin-ai-integration|gemini-code-assist|copilot-swe-agent|google-labs-jules|cursor|claude|codex)\[bot\])'
@@ -152,7 +153,8 @@ in_scope() { cut -d: -f1,2 | awk -F: 'NR == FNR { keep[$0] = 1; next } $1 in kee
 echo "MARS preflight: checking $(echo "$files" | wc -l | tr -d ' ') $scope files"
 
 # 1) Files that are private by name/location
-path_re='(^|/)(\.env(\.[^/]*)?$|\.impeccable/|\.claude/|\.cursor/|\.aider|\.idea/|\.vscode/settings\.json|NOTES\.md$|TODO\.md$|PRODUCT\.md$|DESIGN\.md$|[^/]*brief[^/]*$|[^/]*invoice[^/]*$|[^/]*\.(pem|key|p12|pfx|sqlite3?|bak|zip|rar|7z|psd|ai)$|id_rsa|[^/]*credentials[^/]*\.json$|service-account[^/]*\.json$|node_modules/|dist/|__pycache__/|\.venv)'
+# Shared .claude/ files such as settings.json are meant to be committed; only personal *.local.* ones are private.
+path_re='(^|/)(\.env(\.[^/]*)?$|\.impeccable/|\.claude/(.*/)?[^/]*\.local\.[^/]*$|CLAUDE\.local\.md$|\.cursor/|\.aider|\.idea/|\.vscode/settings\.json|NOTES\.md$|TODO\.md$|PRODUCT\.md$|DESIGN\.md$|[^/]*brief[^/]*$|[^/]*invoice[^/]*$|[^/]*\.(pem|key|p12|pfx|sqlite3?|bak|zip|rar|7z|psd|ai)$|id_rsa|[^/]*credentials[^/]*\.json$|service-account[^/]*\.json$|node_modules/|dist/|__pycache__/|\.venv)'
 report private-path "$(echo "$files" | grep -iE "$path_re" | grep -viE '\.env\.example$')"
 
 # 2) Secrets, tokens and machine-specific paths inside text files
