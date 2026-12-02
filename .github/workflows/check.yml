@@ -1,0 +1,40 @@
+name: Check
+
+on:
+  push:
+    branches: [main, next]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # --pr needs the history back to where the branch left its base.
+          fetch-depth: 0
+
+      - name: Shell syntax
+        run: for f in skills/mars/scripts/preflight.sh install.sh docs/install.sh docs/codex.sh; do bash -n "$f"; done
+
+      - name: Directory edition is up to date
+        run: perl build-directory.pl --check
+
+      - name: Versions match
+        run: |
+          v=$(tr -d '[:space:]' < VERSION)
+          for f in .claude-plugin/plugin.json .claude-plugin/marketplace.json directory/.claude-plugin/plugin.json; do
+            grep -q "\"version\": \"$v\"" "$f" || { echo "$f does not say version $v"; exit 1; }
+          done
+
+      - name: Scan tracked files
+        run: bash skills/mars/scripts/preflight.sh --all
+
+      - name: Scan this pull request
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: bash skills/mars/scripts/preflight.sh --pr "$BASE"
