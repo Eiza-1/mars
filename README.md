@@ -2,7 +2,7 @@
 
 <img src="docs/banner.svg" alt="MARS wordmark beside a rust-colored planet" width="100%">
 
-An Agent Skill that holds coding agents to small diffs and verified work, and keeps secrets, private files, and AI signatures out of your repo.
+An Agent Skill that holds coding agents to small diffs and verified work, and keeps secrets, private files, risky agent configs, and AI signatures out of your repo.
 
 [Website and live demo](https://eiza-1.github.io/mars/) | [Read the rules](skills/mars/SKILL.md)
 
@@ -65,6 +65,7 @@ Not sure where to start? Type `/mars` in Claude Code, or "mars help" in other ag
 | **Rescue** | "undo the last commit" | `/mars undo` | A safe revert that keeps shared history |
 |  | "I committed a secret" | `/mars leak` | Key rotation first, then history cleanup |
 |  | "remove AI attribution" | `/mars credits` | AI co-author lines listed, then removed if you agree |
+|  | "check this branch before the PR" | Ask the agent | Changed files and messages checked, plus debug leftovers |
 | **Present** | "polish this repo" | `/mars polish` | A clearer README, description, and topics |
 |  | "make the repo private" | `/mars private` | A hosting warning before anything changes |
 
@@ -89,6 +90,10 @@ bash ~/.claude/skills/mars/scripts/preflight.sh --install-hook
 
 It leaves existing hooks or a `core.hooksPath` setup (such as Husky) alone and prints the lines to add instead. `git commit --no-verify` skips the checks once, and `--uninstall-hook` removes the hooks.
 
+Files that steer an agent get extra checks: `.claude/`, `.mcp.json`, `hooks/`, and `CLAUDE.md`. The scanner flags MCP servers started with `npx -y` and no pinned version, hooks that pipe a download into a shell, `Bash(*)` or bypassed permissions, bearer tokens, and hidden Unicode characters, and warns about lines that read like injected instructions. Shared files such as `.claude/settings.json` can be committed; `*.local.*` files cannot.
+
+With the plugin, say "set up MARS in this repo" and the `mars-setup` skill proposes only the checks that fit the project, merging into existing `.claude/` settings instead of replacing them.
+
 ## How it works
 
 ```mermaid
@@ -97,6 +102,8 @@ flowchart TD
     B -- flagged --> C[Unstage or ignore]
     C --> B
     B -- clean --> D[Commit and push when asked]
+    D --> P{preflight.sh --pr}
+    P -- clean --> F[Open the pull request]
     D --> E[Check the live deploy]
 ```
 

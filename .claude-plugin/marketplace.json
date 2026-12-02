@@ -8,7 +8,7 @@
     {
       "name": "mars",
       "source": "./",
-      "version": "1.5.0",
+      "version": "1.6.0",
       "description": "Agent rules and a scanner for small diffs, no leaked secrets, no AI attribution, safe git, and verified deploys.",
       "author": {
         "name": "Tony Ndidi"

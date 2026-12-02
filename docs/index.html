@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MARS: clean work with any agent</title>
-<meta name="description" content="MARS is a skill for Claude Code, Codex, Cursor, and other coding agents. It keeps secrets, internal files, and AI signatures out of your repo, and makes your agent commit, revert, and deploy like a senior engineer.">
+<meta name="description" content="MARS is a skill for Claude Code, Codex, Cursor, and other coding agents. It keeps secrets, internal files, risky agent configs, and AI signatures out of your repo, and makes your agent commit, revert, and deploy like a senior engineer.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23B8501F'/%3E%3Ccircle cx='21' cy='11' r='3' fill='%23D9773A'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -415,7 +415,7 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
   <section class="facts" aria-label="MARS at a glance">
     <div class="fact">
       <div class="top"><span class="arrow" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 11 11 3M5 3h6v6"/></svg></span></div>
-      <div><b>1 scan</b><p>before every commit, covering keys, private paths, and machine paths</p></div>
+      <div><b>1 scan</b><p>before every commit, covering keys, private paths, and agent configs</p></div>
     </div>
     <div class="fact image" aria-hidden="true">
       <svg class="tex" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice"><rect width="400" height="400" fill="url(#sand)" filter="url(#rock-b)"/></svg>
@@ -480,7 +480,7 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
         <div class="bg" aria-hidden="true"><svg class="tex" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice"><rect width="300" height="400" fill="url(#dusk)" filter="url(#rock-a)"/></svg></div>
         <div class="in">
           <div class="head"><h3>Scan and commit</h3><span class="n">02</span></div>
-          <p>It runs <code>preflight.sh</code> on staged files, then writes a commit that matches your history and explains why.</p>
+          <p>It runs <code>preflight.sh</code> on staged files, then writes a commit that matches your history and explains why. Before a pull request, it checks the whole branch.</p>
         </div>
       </article>
       <article class="step">
@@ -580,7 +580,7 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
       <div class="rule"><h3>Code that reads like yours</h3><p>Your naming and style. Comments explain why. No dead code, TODO stubs, or lint suppressions.</p></div>
       <div class="rule"><h3>Simple architecture</h3><p>Reuses what exists, skips single-use abstractions, and respects your lockfile.</p></div>
       <div class="rule"><h3>Proof, not claims</h3><p>Failing test first for bugs, no weakened assertions, real command output before "done".</p></div>
-      <div class="rule"><h3>Nothing private ships</h3><p>Scans before staging, keeps briefs and tool state out, and tells you to rotate any exposed key.</p></div>
+      <div class="rule"><h3>Nothing private ships</h3><p>Scans before staging, checks MCP servers and hooks, keeps briefs and tool state out, and tells you to rotate any exposed key.</p></div>
       <div class="rule"><h3>No AI signatures</h3><p>No co-author trailers, "Generated with" footers, or badges anywhere.</p></div>
       <div class="rule"><h3>Commits that fit in</h3><p>Reads your recent history first. Plain, specific subjects, with prefixes only where the repo uses them.</p></div>
       <div class="rule"><h3>Git you can undo</h3><p>Atomic commits, <code>git revert</code> on shared branches, backups and <code>--force-with-lease</code> before rewrites.</p></div>
