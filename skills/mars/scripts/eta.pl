@@ -336,10 +336,35 @@ sub save_config {
     return 1;
 }
 
-# Hook layout per agent: [event, matcher (undef for none), eta.pl arguments].
-sub claude_hooks {
+# Hook layout for agents that nest commands in matcher groups: [event, matcher or undef, eta.pl arguments].
+sub grouped_hooks {
+    my ($who) = @_;
     return (['UserPromptSubmit', undef, 'turn-start'], ['PreToolUse', 'Bash', 'start --agent claude'],
-            ['PostToolUse', '*', 'end --agent claude'], ['Stop', undef, 'turn-end']);
+            ['PostToolUse', '*', 'end --agent claude'], ['Stop', undef, 'turn-end']) if $who eq 'claude';
+    return (['PreToolUse', 'Bash', 'start --agent codex'], ['PostToolUse', 'Bash', 'end --agent codex']) if $who eq 'codex';
+    return (['BeforeTool', 'run_shell_command', 'start --agent gemini'],
+            ['AfterTool', 'run_shell_command', 'end --agent gemini']) if $who eq 'gemini';
+    return ();
+}
+
+# Cursor lists commands directly under each event, with a required "version": 1.
+sub add_flat {
+    my ($data, $event, $command) = @_;
+    my $list = $data->{hooks}{$event} ||= [];
+    return 0 if grep { ref $_ eq 'HASH' && ($_->{command} // '') eq $command } @$list;
+    push @$list, { command => $command };
+    return 1;
+}
+
+# Copilot denies the tool call when a pre-hook fails, so these commands can never fail.
+sub copilot_file {
+    my ($perl) = @_;
+    my $entry = sub {
+        my ($args) = @_;
+        return { type => 'command', bash => "$perl $args --agent copilot 2>/dev/null || true",
+                 powershell => "$perl $args --agent copilot 2>\$null; exit 0", timeoutSec => 5 };
+    };
+    return { version => 1, hooks => { preToolUse => [$entry->('start')], postToolUse => [$entry->('end')] } };
 }
 
 sub add_hook {
@@ -362,7 +387,10 @@ sub drop_ours {
             next unless ref $group eq 'HASH' && ref $group->{hooks} eq 'ARRAY';
             $group->{hooks} = [grep { !ours(ref $_ eq 'HASH' ? $_->{command} : undef) } @{ $group->{hooks} }];
         }
-        $hooks->{$event} = [grep { !(ref $_ eq 'HASH' && ref $_->{hooks} eq 'ARRAY' && !@{ $_->{hooks} }) } @{ $hooks->{$event} }];
+        $hooks->{$event} = [grep {
+            !(ref $_ eq 'HASH' && ref $_->{hooks} eq 'ARRAY' && !@{ $_->{hooks} })    # emptied group
+            && !(ref $_ eq 'HASH' && !exists $_->{hooks} && ours($_->{command}))      # flat entry (Cursor)
+        } @{ $hooks->{$event} }];
         delete $hooks->{$event} unless @{ $hooks->{$event} };
     }
     delete $data->{hooks} unless %$hooks;
@@ -374,8 +402,17 @@ sub merge {
     my $data = load_config($file);
     if (!defined $data) { print "Left $file unchanged: it is not valid JSON. Fix it, then run this again.\n"; return 1; }
     my $perl = qq{perl "$pl"};
-    if ($who eq 'claude') {
-        add_hook($data, $_->[0], $_->[1], "$perl $_->[2]") for claude_hooks();
+    if ($who eq 'copilot') {
+        # MARS owns this file outright, so it is written whole.
+        $data = copilot_file($perl);
+    } elsif ($who eq 'cursor') {
+        $data->{version} //= 1;
+        add_flat($data, 'beforeShellExecution', "$perl start --agent cursor");
+        add_flat($data, 'afterShellExecution', "$perl end --agent cursor");
+    } elsif ($who eq 'codex' || $who eq 'gemini') {
+        add_hook($data, $_->[0], $_->[1], "$perl $_->[2]") for grouped_hooks($who);
+    } elsif ($who eq 'claude') {
+        add_hook($data, $_->[0], $_->[1], "$perl $_->[2]") for grouped_hooks($who);
         my $line = "$perl line";
         if (!exists $data->{statusLine}) {
             $data->{statusLine} = { type => 'command', command => $line, refreshInterval => 1 };
@@ -393,6 +430,7 @@ sub merge {
 sub unmerge {
     my ($who, $file) = @_;
     return 0 unless -e $file;
+    if ($who eq 'copilot') { unlink $file or die "cannot remove $file\n"; return 0; }
     my $data = load_config($file);
     if (!defined $data) { print "Left $file unchanged: it is not valid JSON.\n"; return 1; }
     drop_ours($data);

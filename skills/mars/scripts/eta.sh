@@ -27,15 +27,26 @@ eta_watch() {
 eta_agent_name() {
   case "$1" in
     claude) echo "Claude Code" ;;
-    *) echo "$1" ;;
+    codex) echo "Codex" ;;
+    gemini) echo "Gemini CLI" ;;
+    copilot) echo "GitHub Copilot CLI" ;;
+    cursor) echo "Cursor" ;;
   esac
 }
 
 eta_config_file() {
   case "$1" in
     claude) echo "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json" ;;
+    codex) echo "${CODEX_HOME:-$HOME/.codex}/hooks.json" ;;
+    gemini) echo "$HOME/.gemini/settings.json" ;;
+    copilot) echo "${COPILOT_HOME:-$HOME/.copilot}/hooks/mars-eta.json" ;;
+    cursor) echo "$HOME/.cursor/hooks.json" ;;
     *) return 1 ;;
   esac
+}
+
+eta_unsupported() {
+  echo "MARS ETA does not support '$1'. Use claude, codex, gemini, copilot, or cursor." >&2
 }
 
 # A path every shell an agent might use can run: C:/Users/... on Windows, unchanged elsewhere.
@@ -45,7 +56,7 @@ eta_portable_path() {
 
 eta_on() {
   local agent=$1 dir="${MARS_ETA_DIR:-$HOME/.mars/eta}" file pl
-  file=$(eta_config_file "$agent") || { echo "MARS ETA does not support '$agent'. Use claude." >&2; return 1; }
+  file=$(eta_config_file "$agent") || { eta_unsupported "$agent"; return 1; }
   command -v perl >/dev/null || { echo "MARS ETA needs perl, which Git for Windows and macOS include." >&2; return 1; }
   mkdir -p "$dir" || return 1
   # A fixed copy, so hooks keep working when a plugin update moves the skill folder.
@@ -53,12 +64,21 @@ eta_on() {
   pl=$(eta_portable_path "$dir/eta.pl")
   perl "$ETA_PL" merge "$agent" "$file" "$pl" || return 1
   echo "MARS ETA is on for $(eta_agent_name "$agent") ($file)."
-  echo "Start a new session to see it. Run '/mars eta off' to remove it."
+  case "$agent" in
+    claude)
+      echo "Start a new session to see it in the status line. Say 'mars eta off' to remove it." ;;
+    *)
+      echo "Start a new session, then open a second terminal and run:"
+      echo "  bash \"$(eta_portable_path "$dir/eta.sh")\" watch"
+      [ "$agent" = codex ] && echo "Codex asks you to trust new hooks once: approve them with /hooks."
+      [ "$agent" = cursor ] && echo "Cursor support is experimental: it follows Cursor's documented hook format but has not been tested in Cursor itself."
+      echo "Say 'mars eta off' to remove it." ;;
+  esac
 }
 
 eta_off() {
   local agent=$1 file
-  file=$(eta_config_file "$agent") || { echo "MARS ETA does not support '$agent'. Use claude." >&2; return 1; }
+  file=$(eta_config_file "$agent") || { eta_unsupported "$agent"; return 1; }
   perl "$ETA_PL" unmerge "$agent" "$file" || return 1
   echo "MARS ETA is off for $(eta_agent_name "$agent"). Your timing history stays in ${MARS_ETA_DIR:-$HOME/.mars/eta}."
 }

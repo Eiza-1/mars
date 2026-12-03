@@ -267,6 +267,108 @@ test_off_keeps_data() {
   eq "$(file history)" "npm test	5"
 }
 
+# ---------- Task 5: on / off for other agents ----------
+
+agent_home() {
+  fresh
+  HOME=$(mktemp -d)
+  export HOME
+  unset CODEX_HOME COPILOT_HOME
+}
+
+config_of() {
+  case "$1" in
+    codex) echo "$HOME/.codex/hooks.json" ;;
+    gemini) echo "$HOME/.gemini/settings.json" ;;
+    copilot) echo "$HOME/.copilot/hooks/mars-eta.json" ;;
+    cursor) echo "$HOME/.cursor/hooks.json" ;;
+  esac
+}
+
+# Events that hold a MARS command, as "event:matcher" (matcher empty for flat entries).
+mars_events() {
+  perl -MJSON::PP -e '
+    local $/; my $d = decode_json(<STDIN>); my @out;
+    for my $e (sort keys %{$d->{hooks}}) {
+      for my $g (@{$d->{hooks}{$e}}) {
+        my @h = ref $g->{hooks} eq "ARRAY" ? @{$g->{hooks}} : ($g);
+        push @out, "$e:" . ($g->{matcher} // "") if grep { ($_->{command} // $_->{bash} // "") =~ /eta\.pl/ } @h;
+      }
+    }
+    print join ",", @out' < "$1"
+}
+
+expected_events() {
+  case "$1" in
+    codex) echo "PostToolUse:Bash,PreToolUse:Bash" ;;
+    gemini) echo "AfterTool:run_shell_command,BeforeTool:run_shell_command" ;;
+    copilot) echo "postToolUse:,preToolUse:" ;;
+    cursor) echo "afterShellExecution:,beforeShellExecution:" ;;
+  esac
+}
+
+test_other_agents_on_fresh() {
+  for a in codex gemini copilot cursor; do
+    agent_home
+    out=$(run on --agent "$a" 2>&1); code=$?
+    eq "$code" "0"
+    eq "$(mars_events "$(config_of "$a")")" "$(expected_events "$a")"
+    case "$out" in *"eta.sh\" watch"*) ;; *) fail "$a: no watch hint: $out" ;; esac
+  done
+}
+
+test_other_agents_on_twice_and_off() {
+  for a in codex gemini cursor; do
+    agent_home
+    f=$(config_of "$a")
+    mkdir -p "$(dirname "$f")"
+    case "$a" in
+      cursor) printf '%s' '{"version":1,"hooks":{"afterFileEdit":[{"command":"./fmt.sh"}]}}' > "$f" ;;
+      *) printf '%s' '{"theme":"dark","hooks":{"PostToolUse":[{"matcher":"Bash","hooks":[{"type":"command","command":"log.sh"}]}]}}' > "$f" ;;
+    esac
+    run on --agent "$a" > /dev/null
+    first=$(cat "$f")
+    run on --agent "$a" > /dev/null
+    eq "$(cat "$f")" "$first"
+    run off --agent "$a" > /dev/null
+    eq "$(mars_events "$f")" ""
+    case "$a" in
+      cursor) eq "$(perl -MJSON::PP -e 'local $/; print decode_json(<STDIN>)->{hooks}{afterFileEdit}[0]{command}' < "$f")" "./fmt.sh" ;;
+      *) eq "$(perl -MJSON::PP -e 'local $/; my $d = decode_json(<STDIN>); print "$d->{theme} $d->{hooks}{PostToolUse}[0]{hooks}[0]{command}"' < "$f")" "dark log.sh" ;;
+    esac
+  done
+}
+
+test_other_agents_invalid_json() {
+  for a in codex gemini cursor; do
+    agent_home
+    f=$(config_of "$a")
+    mkdir -p "$(dirname "$f")"
+    printf '{oops' > "$f"
+    run on --agent "$a" > /dev/null 2>&1
+    eq "$?" "1"
+    eq "$(cat "$f")" "{oops"
+  done
+}
+
+test_copilot_off_deletes_its_file() {
+  agent_home
+  run on --agent copilot > /dev/null
+  run off --agent copilot > /dev/null
+  [ -e "$(config_of copilot)" ] && fail "copilot hook file still present"
+  return 0
+}
+
+test_copilot_hook_cannot_block() {
+  agent_home
+  run on --agent copilot > /dev/null
+  cmd=$(perl -MJSON::PP -e 'local $/; print decode_json(<STDIN>)->{hooks}{preToolUse}[0]{bash}' < "$(config_of copilot)")
+  case "$cmd" in *"|| true") ;; *) fail "pre hook can fail: $cmd" ;; esac
+  broken=$(printf '%s' "$cmd" | sed 's/eta\.pl/missing.pl/')
+  bash -c "$broken" < /dev/null > /dev/null 2>&1
+  eq "$?" "0"
+}
+
 # ---------- runner ----------
 
 for current in $(declare -F | awk '{print $3}' | grep '^test_'); do
