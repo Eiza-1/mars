@@ -24,8 +24,56 @@ eta_watch() {
   done
 }
 
+eta_agent_name() {
+  case "$1" in
+    claude) echo "Claude Code" ;;
+    *) echo "$1" ;;
+  esac
+}
+
+eta_config_file() {
+  case "$1" in
+    claude) echo "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json" ;;
+    *) return 1 ;;
+  esac
+}
+
+# A path every shell an agent might use can run: C:/Users/... on Windows, unchanged elsewhere.
+eta_portable_path() {
+  if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else echo "$1"; fi
+}
+
+eta_on() {
+  local agent=$1 dir="${MARS_ETA_DIR:-$HOME/.mars/eta}" file pl
+  file=$(eta_config_file "$agent") || { echo "MARS ETA does not support '$agent'. Use claude." >&2; return 1; }
+  command -v perl >/dev/null || { echo "MARS ETA needs perl, which Git for Windows and macOS include." >&2; return 1; }
+  mkdir -p "$dir" || return 1
+  # A fixed copy, so hooks keep working when a plugin update moves the skill folder.
+  cp "$ETA_PL" "$dir/eta.pl" && cp "$ETA_HERE/eta.sh" "$dir/eta.sh" || return 1
+  pl=$(eta_portable_path "$dir/eta.pl")
+  perl "$ETA_PL" merge "$agent" "$file" "$pl" || return 1
+  echo "MARS ETA is on for $(eta_agent_name "$agent") ($file)."
+  echo "Start a new session to see it. Run '/mars eta off' to remove it."
+}
+
+eta_off() {
+  local agent=$1 file
+  file=$(eta_config_file "$agent") || { echo "MARS ETA does not support '$agent'. Use claude." >&2; return 1; }
+  perl "$ETA_PL" unmerge "$agent" "$file" || return 1
+  echo "MARS ETA is off for $(eta_agent_name "$agent"). Your timing history stays in ${MARS_ETA_DIR:-$HOME/.mars/eta}."
+}
+
 eta_main() {
+  local agent=claude i
+  for ((i = 2; i <= $#; i++)); do
+    case "${!i}" in
+      --agent) i=$((i + 1)); agent=${!i:-} ;;
+      --agent=*) agent=${!i#*=} ;;
+    esac
+  done
   case "${1:-}" in
+    on) eta_on "$agent"; exit $? ;;
+    off) eta_off "$agent"; exit $? ;;
     start|end|turn-start|turn-end)
       perl "$ETA_PL" "$@" >/dev/null 2>&1
       exit 0 ;;
@@ -35,7 +83,7 @@ eta_main() {
     watch)
       eta_watch ;;
     *)
-      echo "Usage: eta.sh line|watch|start|end|turn-start|turn-end [--agent claude|codex|gemini|copilot|cursor]" >&2
+      echo "Usage: eta.sh on|off|line|watch|start|end|turn-start|turn-end [--agent claude|codex|gemini|copilot|cursor]" >&2
       exit 2 ;;
   esac
 }

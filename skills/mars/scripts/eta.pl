@@ -56,6 +56,8 @@ if ($sub eq 'key' || $sub eq 'display') {
     exit 0;
 }
 if ($sub eq 'line') { print line(), "\n"; exit 0; }
+if ($sub eq 'merge') { my $code = eval { merge(@rest[0 .. 2]) }; print $@ unless defined $code; exit($code // 1); }
+if ($sub eq 'unmerge') { my $code = eval { unmerge(@rest[0 .. 1]) }; print $@ unless defined $code; exit($code // 1); }
 print STDERR "Usage: eta.pl start|end|turn-start|turn-end [--agent <a>] | extract <a> | key <cmd> | display <cmd> | line\n";
 exit 2;
 
@@ -292,4 +294,109 @@ sub line {
         $head = $rust . $g{spin}[$now % 4] . " mars$off  $display  ";
     }
     return "$head$track  $times  $tail";
+}
+
+# ---------- installing ----------
+
+# A hook or status line command that belongs to MARS ETA.
+sub ours { my ($c) = @_; return defined $c && !ref $c && $c =~ /eta\.pl"?\s+(?:start|end|turn-start|turn-end|line)\b/; }
+
+sub load_config {
+    my ($file) = @_;
+    return {} unless -e $file;
+    open my $fh, '<:raw', $file or return undef;
+    my $text = do { local $/; <$fh> };
+    close $fh;
+    return {} if $text =~ /^\s*\z/;
+    my $data = eval { JSON::PP->new->utf8->relaxed->decode($text) };
+    return ref $data eq 'HASH' ? $data : undef;
+}
+
+sub save_config {
+    my ($file, $data, $backup_name) = @_;
+    my $out = JSON::PP->new->utf8->pretty->canonical->encode($data);
+    if (-e $file) {
+        open my $in, '<:raw', $file or die "cannot read $file\n";
+        my $old = do { local $/; <$in> };
+        close $in;
+        return 0 if $old eq $out;
+        require File::Path;
+        File::Path::make_path(dir() . '/backup');
+        open my $bak, '>:raw', dir() . "/backup/$backup_name" or die "cannot back up $file\n";
+        print $bak $old;
+        close $bak;
+    } else {
+        require File::Basename;
+        require File::Path;
+        File::Path::make_path(File::Basename::dirname($file));
+    }
+    open my $fh, '>:raw', $file or die "cannot write $file\n";
+    print $fh $out;
+    close $fh or die "cannot write $file\n";
+    return 1;
+}
+
+# Hook layout per agent: [event, matcher (undef for none), eta.pl arguments].
+sub claude_hooks {
+    return (['UserPromptSubmit', undef, 'turn-start'], ['PreToolUse', 'Bash', 'start --agent claude'],
+            ['PostToolUse', '*', 'end --agent claude'], ['Stop', undef, 'turn-end']);
+}
+
+sub add_hook {
+    my ($data, $event, $matcher, $command) = @_;
+    my $list = $data->{hooks}{$event} ||= [];
+    for my $group (@$list) {
+        return 0 if grep { ($_->{command} // '') eq $command } @{ $group->{hooks} || [] };
+    }
+    push @$list, { (defined $matcher ? (matcher => $matcher) : ()), hooks => [{ type => 'command', command => $command }] };
+    return 1;
+}
+
+sub drop_ours {
+    my ($data) = @_;
+    my $hooks = $data->{hooks};
+    return unless ref $hooks eq 'HASH';
+    for my $event (keys %$hooks) {
+        next unless ref $hooks->{$event} eq 'ARRAY';
+        for my $group (@{ $hooks->{$event} }) {
+            next unless ref $group eq 'HASH' && ref $group->{hooks} eq 'ARRAY';
+            $group->{hooks} = [grep { !ours(ref $_ eq 'HASH' ? $_->{command} : undef) } @{ $group->{hooks} }];
+        }
+        $hooks->{$event} = [grep { !(ref $_ eq 'HASH' && ref $_->{hooks} eq 'ARRAY' && !@{ $_->{hooks} }) } @{ $hooks->{$event} }];
+        delete $hooks->{$event} unless @{ $hooks->{$event} };
+    }
+    delete $data->{hooks} unless %$hooks;
+}
+
+# merge <agent> <config file> <path to installed eta.pl>; prints what happened, exit 1 if unsafe.
+sub merge {
+    my ($who, $file, $pl) = @_;
+    my $data = load_config($file);
+    if (!defined $data) { print "Left $file unchanged: it is not valid JSON. Fix it, then run this again.\n"; return 1; }
+    my $perl = qq{perl "$pl"};
+    if ($who eq 'claude') {
+        add_hook($data, $_->[0], $_->[1], "$perl $_->[2]") for claude_hooks();
+        my $line = "$perl line";
+        if (!exists $data->{statusLine}) {
+            $data->{statusLine} = { type => 'command', command => $line, refreshInterval => 1 };
+        } elsif (!ours(ref $data->{statusLine} eq 'HASH' ? $data->{statusLine}{command} : undef)) {
+            print "You already have a status line, so it was left as is. To show MARS ETA in it, have your script print the output of:\n  $line\n";
+        }
+    } else {
+        print "Unknown agent '$who'.\n";
+        return 1;
+    }
+    save_config($file, $data, "$who-" . (File::Spec->splitpath($file))[2]);
+    return 0;
+}
+
+sub unmerge {
+    my ($who, $file) = @_;
+    return 0 unless -e $file;
+    my $data = load_config($file);
+    if (!defined $data) { print "Left $file unchanged: it is not valid JSON.\n"; return 1; }
+    drop_ours($data);
+    delete $data->{statusLine} if ref $data->{statusLine} eq 'HASH' && ours($data->{statusLine}{command});
+    save_config($file, $data, "$who-" . (File::Spec->splitpath($file))[2]);
+    return 0;
 }

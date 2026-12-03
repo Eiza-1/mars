@@ -187,6 +187,86 @@ test_line_colour_by_default() {
   case "$out" in *$'\033[38;5;166m'*) ;; *) fail "no rust colour code in [$out]" ;; esac
 }
 
+# ---------- Task 4: on / off for Claude Code ----------
+
+claude_home() {
+  fresh
+  CLAUDE_CONFIG_DIR=$(mktemp -d)
+  export CLAUDE_CONFIG_DIR
+  SETTINGS="$CLAUDE_CONFIG_DIR/settings.json"
+}
+
+# json PATH: print a value from settings.json, e.g. json '$d->{statusLine}{command}'
+json() { perl -MJSON::PP -e 'local $/; my $d = decode_json(<STDIN>); my $v = eval $ARGV[0]; print ref $v ? JSON::PP->new->canonical->encode($v) : ($v // "")' "$1" < "$SETTINGS"; }
+
+mars_hooks() { json 'join ",", map { my $e = $_; map { "$e:" . ($_->{matcher} // "") } grep { grep { $_->{command} =~ /eta\.pl/ } @{$_->{hooks}} } @{$d->{hooks}{$e}} } sort keys %{$d->{hooks}}'; }
+
+test_on_fresh_settings() {
+  claude_home
+  out=$(run on 2>&1); code=$?
+  eq "$code" "0"
+  eq "$(mars_hooks)" "PostToolUse:*,PreToolUse:Bash,Stop:,UserPromptSubmit:"
+  case "$(json '$d->{statusLine}{command}')" in *eta.pl*line) ;; *) fail "statusLine not set" ;; esac
+  eq "$(json '$d->{statusLine}{refreshInterval}')" "1"
+  [ -f "$MARS_ETA_DIR/eta.pl" ] && [ -f "$MARS_ETA_DIR/eta.sh" ] || fail "scripts not copied"
+  case "$out" in *"new session"*) ;; *) fail "no restart hint: $out" ;; esac
+}
+
+test_on_keeps_user_values() {
+  claude_home
+  printf '%s' '{"model":"opus","hooks":{"Stop":[{"hooks":[{"type":"command","command":"say done"}]}]}}' > "$SETTINGS"
+  run on > /dev/null
+  eq "$(json '$d->{model}')" "opus"
+  eq "$(json 'scalar @{$d->{hooks}{Stop}}')" "2"
+  eq "$(json '$d->{hooks}{Stop}[0]{hooks}[0]{command}')" "say done"
+}
+
+test_on_existing_statusline() {
+  claude_home
+  printf '%s' '{"statusLine":{"type":"command","command":"my-line.sh"}}' > "$SETTINGS"
+  out=$(run on 2>&1)
+  eq "$(json '$d->{statusLine}{command}')" "my-line.sh"
+  case "$out" in *'eta.pl" line'*) ;; *) fail "no hint to add the line: $out" ;; esac
+  eq "$(mars_hooks)" "PostToolUse:*,PreToolUse:Bash,Stop:,UserPromptSubmit:"
+}
+
+test_on_twice_adds_nothing() {
+  claude_home
+  run on > /dev/null
+  first=$(cat "$SETTINGS")
+  run on > /dev/null
+  eq "$(cat "$SETTINGS")" "$first"
+}
+
+test_on_invalid_json() {
+  claude_home
+  printf '{oops' > "$SETTINGS"
+  out=$(run on 2>&1); code=$?
+  eq "$code" "1"
+  eq "$(cat "$SETTINGS")" "{oops"
+  case "$out" in *settings.json*) ;; *) fail "message does not name the file: $out" ;; esac
+}
+
+test_off_removes_only_mars() {
+  claude_home
+  printf '%s' '{"model":"opus","hooks":{"Stop":[{"hooks":[{"type":"command","command":"say done"}]}]}}' > "$SETTINGS"
+  run on > /dev/null
+  run off > /dev/null
+  eq "$(mars_hooks)" ""
+  eq "$(json '$d->{hooks}{Stop}[0]{hooks}[0]{command}')" "say done"
+  eq "$(json 'join ",", sort keys %{$d->{hooks}}')" "Stop"
+  eq "$(json 'exists $d->{statusLine} ? "yes" : "no"')" "no"
+  eq "$(json '$d->{model}')" "opus"
+}
+
+test_off_keeps_data() {
+  claude_home
+  run on > /dev/null
+  printf 'npm test\t5\n' > "$MARS_ETA_DIR/history"
+  run off > /dev/null
+  eq "$(file history)" "npm test	5"
+}
+
 # ---------- runner ----------
 
 for current in $(declare -F | awk '{print $3}' | grep '^test_'); do
