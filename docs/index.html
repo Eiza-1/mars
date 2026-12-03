@@ -17,6 +17,7 @@
   --white: #FFFFFF;
   --page: #E9E8E7;
   --rust: #B8501F;
+  --rust-text: #994118;
   --line: #DCDADA;
   --stone-text: #5E5E5E;
   --radius-xl: 44px;
@@ -45,6 +46,7 @@ code, pre { font-family: "JetBrains Mono", ui-monospace, monospace; }
 @media (min-width: 760px) { .sheet { padding: 0 24px; } }
 
 /* Shared pieces */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .pill {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   font: 600 0.95rem/1 "Manrope", sans-serif; text-decoration: none; cursor: pointer;
@@ -65,7 +67,6 @@ code, pre { font-family: "JetBrains Mono", ui-monospace, monospace; }
 }
 .arrow svg { width: 14px; height: 14px; }
 .arrow.inv { background: var(--white); color: var(--ink); }
-.tex { display: block; width: 100%; height: 100%; }
 
 /* Frame: the light canvas the hero sits on */
 .frame { padding-top: 8px; background: var(--mist); border-radius: 0 0 var(--radius-xl) var(--radius-xl); overflow: hidden; }
@@ -80,8 +81,19 @@ code, pre { font-family: "JetBrains Mono", ui-monospace, monospace; }
 .nav ul { list-style: none; margin: 0; padding: 0; gap: 40px; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
 @media (min-width: 900px) { .nav ul { display: flex; } }
 .nav ul a { text-decoration: none; }
-.nav ul a:hover { color: var(--rust); }
-.nav .pill { justify-self: end; padding: 12px 26px; }
+.nav ul a:hover { color: var(--rust-text); }
+.nav-actions { justify-self: end; display: flex; gap: 10px; }
+.nav .pill { padding: 12px 24px; min-height: 44px; }
+.nav .gh svg { width: 18px; height: 18px; }
+@media (max-width: 479px) {
+  .nav .gh { width: 44px; padding: 0; }
+  .nav .gh .gh-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+/* Header buttons take on the planet's rust when hovered or focused */
+.pill.mars-hover { transition: background .25s, color .25s, border-color .25s; }
+.pill.mars-hover:hover, .pill.mars-hover:focus-visible {
+  background: linear-gradient(135deg, var(--rust) 0%, #7A2E12 100%); border-color: var(--rust); color: var(--white);
+}
 
 /* Hero */
 .hero { position: relative; padding-bottom: 32px; display: flex; flex-direction: column; }
@@ -89,22 +101,37 @@ code, pre { font-family: "JetBrains Mono", ui-monospace, monospace; }
   position: absolute; left: 50%; top: 0; transform: translateX(-50%);
   width: min(1000px, 100%); height: auto; overflow: visible; user-select: none; pointer-events: none; z-index: 0;
 }
-.planet-wrap { position: relative; z-index: 1; width: min(480px, 112%); margin: -24px auto -36px; pointer-events: none; }
-.planet-wrap svg { width: 100%; height: auto; display: block; overflow: visible; }
+.hero-grid { position: relative; z-index: 2; display: grid; gap: 28px; align-items: end; padding-top: 56px; }
 @media (min-width: 1100px) {
-  .hero { min-height: 790px; justify-content: flex-end; }
-  .planet-wrap { position: absolute; left: 50%; top: -20px; width: 600px; margin: 0 0 0 -280px; }
+  .hero { min-height: 800px; justify-content: flex-end; }
+  .hero-grid { position: static; grid-template-columns: 1.15fr 1fr 1.25fr; padding-top: 0; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .planet-wrap { animation: arrive 1.8s cubic-bezier(.16,.8,.24,1) both; }
-  @keyframes arrive { from { opacity: 0; translate: 0 60px; scale: .94; } to { opacity: 1; translate: 0 0; scale: 1; } }
-}
-.hero-grid { position: relative; z-index: 2; display: grid; gap: 28px; align-items: end; }
-@media (min-width: 1100px) { .hero-grid { grid-template-columns: 1.15fr 1fr 1.25fr; } }
 .hero h1 { font-size: clamp(2.6rem, 5vw, 4.4rem); line-height: 1; margin: 22px 0 0; max-width: 11ch; }
+
+/* Hero terminal: a real preflight run in place of an illustration */
+.shell {
+  margin: 0; background: var(--ink); color: #E6E6E6; border-radius: var(--radius-lg); overflow: hidden; min-width: 0;
+  box-shadow: 0 28px 50px -24px rgba(18,18,18,.45);
+}
+@media (min-width: 1100px) {
+  .shell { position: absolute; z-index: 1; left: 50%; top: 214px; width: 540px; margin-left: -270px; }
+}
+.shell-top { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid #262626; font: 600 0.8rem/1 "Manrope", sans-serif; color: #BDBDBD; }
+.shell-top svg { width: 14px; height: 14px; flex: none; }
+.shell-top .where { margin-left: auto; font: 400 0.75rem/1 "JetBrains Mono", monospace; color: #9A9A9A; }
+.shell pre { margin: 0; padding: 16px; font-size: 0.7rem; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (min-width: 760px) { .shell pre { padding: 18px 20px; font-size: 0.78rem; } }
+.shell .dim { color: #9A9A9A; }
+.shell .flag { color: #F0937A; }
+.shell .ok { color: #8FD19E; }
+.shell .you { color: var(--white); }
+@media (prefers-reduced-motion: no-preference) {
+  .shell pre > span { animation: line .5s cubic-bezier(.16,1,.3,1) both; animation-delay: calc(var(--i) * 140ms + 300ms); }
+  @keyframes line { from { opacity: 0; translate: 0 6px; } }
+}
 .hero .lede { margin: 0; max-width: 40ch; font-size: 0.98rem; color: #3A3A3A; }
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.stat { background: var(--white); border-radius: var(--radius-md); padding: 22px 18px 18px; min-height: 172px; display: flex; flex-direction: column; justify-content: space-between; }
+.stat { background: var(--white); border-radius: var(--radius-md); padding: 22px 18px 18px; min-height: 150px; display: flex; flex-direction: column; justify-content: space-between; }
 .stat b { font-family: "Urbanist", sans-serif; font-weight: 600; font-size: 2.5rem; line-height: 1; letter-spacing: -0.03em; }
 .stat div { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .stat p { margin: 0; font-size: 0.78rem; line-height: 1.35; color: #3A3A3A; max-width: 15ch; }
@@ -121,10 +148,10 @@ code, pre { font-family: "JetBrains Mono", ui-monospace, monospace; }
 /* Fact cards */
 .facts { display: grid; gap: 16px; padding-bottom: 110px; }
 @media (min-width: 700px) { .facts { grid-template-columns: 1fr 1fr; } }
-@media (min-width: 1100px) { .facts { grid-template-columns: repeat(4, 1fr); } }
-.fact { border-radius: var(--radius-lg); min-height: 300px; padding: 26px; display: flex; flex-direction: column; justify-content: space-between; background: var(--white); position: relative; overflow: hidden; }
+@media (min-width: 1100px) { .facts { grid-template-columns: repeat(3, 1fr); } }
+.fact { border-radius: var(--radius-lg); gap: 28px; padding: 26px; display: flex; flex-direction: column; justify-content: space-between; background: var(--white); position: relative; overflow: hidden; }
 .fact.dark { background: var(--ink); color: var(--white); }
-.fact.image { padding: 0; min-height: 200px; }
+@media (min-width: 700px) { .fact { min-height: 280px; } }
 .fact .top { display: flex; justify-content: flex-end; }
 .fact b { font-family: "Urbanist", sans-serif; font-weight: 600; font-size: 3rem; line-height: 1; letter-spacing: -0.03em; display: block; }
 .fact p { margin: 10px 0 0; font-size: 0.86rem; line-height: 1.4; max-width: 24ch; }
@@ -132,17 +159,16 @@ code, pre { font-family: "JetBrains Mono", ui-monospace, monospace; }
 
 /* Problem / solution */
 .ps { display: grid; gap: 16px; padding-bottom: 16px; }
-@media (min-width: 1000px) { .ps { grid-template-columns: 1.4fr 1fr; } .ps.flip { grid-template-columns: 1fr 1.4fr; } }
-.card { border-radius: var(--radius-xl); padding: 44px 24px; overflow: hidden; min-width: 0; }
+@media (min-width: 1000px) { .ps { grid-template-columns: 1fr 1fr; } }
+.card { border-radius: var(--radius-xl); padding: 36px 20px; overflow: hidden; min-width: 0; }
 @media (min-width: 760px) { .card { padding: 52px 56px; } }
 .card.dark { background: var(--ink); color: var(--white); }
 .card.light { background: var(--white); }
-.card.image { padding: 0; min-height: 200px; }
-@media (min-width: 1000px) { .card.image { min-height: 320px; } }
 .card h2 { text-align: center; text-transform: uppercase; font-size: clamp(1.7rem, 3vw, 2.4rem); margin: 0 0 34px; letter-spacing: -0.02em; }
 .card p { margin: 0 0 18px; max-width: 60ch; }
 .card.dark p { color: #D4D4D4; }
-.log { margin: 26px 0 0; border-radius: var(--radius-md); padding: 20px 22px; font-size: 0.8rem; line-height: 1.75; overflow-x: auto; white-space: pre; }
+.log { margin: 26px 0 0; border-radius: var(--radius-md); padding: 16px; font-size: 0.74rem; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (min-width: 760px) { .log { padding: 20px 22px; font-size: 0.8rem; line-height: 1.75; } }
 .card.dark .log { background: #1E1E1E; color: #E6E6E6; }
 .card.light .log { background: var(--mist); color: var(--ink); }
 .log .h { color: #9A9A9A; }
@@ -157,37 +183,38 @@ code, pre { font-family: "JetBrains Mono", ui-monospace, monospace; }
 .how .intro h2 { font-size: clamp(2rem, 3.6vw, 2.9rem); line-height: 1.05; margin: 40px 0 0; max-width: 14ch; }
 .steps { display: grid; gap: 16px; }
 @media (min-width: 760px) { .steps { grid-template-columns: repeat(3, 1fr); } }
-.step { position: relative; border-radius: var(--radius-lg); overflow: hidden; min-height: 400px; color: var(--white); background: var(--ink); }
-.step .bg { position: absolute; inset: 0; }
-.step .bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(18,18,18,.15) 0%, rgba(18,18,18,.25) 40%, rgba(18,18,18,.88) 100%); }
-.step .in { position: relative; height: 100%; min-height: 400px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; }
+.step { border-radius: var(--radius-lg); background: var(--white); }
+.step .in { height: 100%; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 36px; }
+@media (min-width: 760px) { .step .in { min-height: 320px; } }
 .step .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .step h3 { margin: 0; font-size: 1.6rem; line-height: 1.05; max-width: 9ch; }
-.step .n { font-family: "Urbanist", sans-serif; font-size: 3.4rem; line-height: .9; font-weight: 500; }
-.step p { margin: 0; font-size: 0.88rem; color: #E8E8E8; }
-.step code { font-size: 0.82em; background: rgba(255,255,255,.16); padding: 1px 6px; border-radius: 6px; }
+.step .n { font-family: "Urbanist", sans-serif; font-size: 3.4rem; line-height: .9; font-weight: 500; color: var(--rust); }
+.step p { margin: 0; font-size: 0.9rem; color: #3A3A3A; }
+.step code { font-size: 0.82em; background: var(--mist); padding: 1px 6px; border-radius: 6px; }
 
 /* Rules */
 .rules-wrap { background: var(--white); border-radius: var(--radius-xl); padding: 44px 20px; margin-bottom: 16px; scroll-margin-top: 16px; }
 @media (min-width: 760px) { .rules-wrap { padding: 64px 56px; } }
-.rules-head { display: grid; gap: 18px; margin-bottom: 40px; }
+.rules-head { display: grid; gap: 18px; margin-bottom: 28px; }
 @media (min-width: 1000px) { .rules-head { grid-template-columns: 1fr 1.6fr; align-items: end; } }
 .rules-head h2 { margin: 0; font-size: clamp(2rem, 3.6vw, 2.9rem); line-height: 1.05; }
 .rules-head p { margin: 0; color: #3A3A3A; max-width: 56ch; }
-.rules { display: grid; gap: 12px; }
-@media (min-width: 760px) { .rules { grid-template-columns: 1fr 1fr; } }
+.rules { display: grid; }
+.rule { padding: 18px 0; border-top: 1px solid var(--line); }
+.rule h3 { margin: 0 0 6px; font-size: 1.1rem; }
+@media (min-width: 760px) {
+  .rules { gap: 12px; grid-template-columns: 1fr 1fr; }
+  .rule { background: var(--mist); border-radius: var(--radius-md); padding: 24px; border-top: 0; }
+  .rule h3 { margin-bottom: 8px; font-size: 1.2rem; }
+}
 @media (min-width: 1100px) { .rules { grid-template-columns: repeat(3, 1fr); } }
-.rule { background: var(--mist); border-radius: var(--radius-md); padding: 24px; }
-.rule h3 { margin: 0 0 8px; font-size: 1.2rem; }
 .rule p { margin: 0; font-size: 0.9rem; color: #3A3A3A; }
 .rule code { font-size: 0.85em; }
 #say .rule code { display: block; margin-top: 8px; }
 
 /* Install banner */
-.install { position: relative; border-radius: var(--radius-xl); overflow: hidden; color: var(--white); background: #2A1309; scroll-margin-top: 16px; }
-.install .bg { position: absolute; inset: 0; }
-.install .bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(18,10,6,.82) 0%, rgba(18,10,6,.45) 45%, rgba(18,10,6,.15) 100%); }
-.install .in { position: relative; display: grid; gap: 32px; padding: 44px 16px; }
+.install { margin-top: 96px; border-radius: var(--radius-xl); overflow: hidden; color: var(--white); background: #2A1309; scroll-margin-top: 16px; }
+.install .in { display: grid; gap: 32px; padding: 44px 16px; }
 @media (min-width: 760px) { .install .in { padding: 64px 56px; } }
 @media (min-width: 1100px) { .install .in { grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); align-items: center; } }
 .install h2 { margin: 0; font-size: clamp(2.1rem, 4.2vw, 3.4rem); line-height: 1.02; max-width: 12ch; }
@@ -286,27 +313,93 @@ code, pre { font-family: "JetBrains Mono", ui-monospace, monospace; }
 .bubble.tool { justify-self: start; background: #0B0B0B; color: #D9D9D9; font: 400 0.78rem/1.6 "JetBrains Mono", monospace; border-radius: 14px; }
 .demo .fine { margin: 14px 0 0; font-size: 0.8rem; color: #A8A8A8; }
 
+
+/* Shared split layout: heading on the left, content on the right */
+.split { display: grid; gap: 28px; padding-top: 96px; scroll-margin-top: 16px; }
+@media (min-width: 1000px) { .split { grid-template-columns: 1fr 1.7fr; gap: 56px; } }
+.split > * { min-width: 0; }
+.split > header h2 { margin: 0; font-size: clamp(2rem, 3.6vw, 2.9rem); line-height: 1.05; max-width: 13ch; }
+.split > header p { margin: 16px 0 0; color: #3A3A3A; max-width: 40ch; }
+
+/* Comparison table */
+.compare-scroll { overflow-x: auto; background: var(--white); border-radius: var(--radius-lg); }
+.compare { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 0.9rem; }
+.compare th, .compare td { padding: 16px 18px; text-align: left; vertical-align: top; border-top: 1px solid var(--line); }
+.compare thead th { border-top: 0; font: 600 0.82rem/1.3 "Manrope", sans-serif; color: var(--stone-text); }
+.compare thead th.us { color: var(--ink); }
+.compare tbody th { font-weight: 600; width: 34%; }
+.compare td.us { background: #FBF6F3; font-weight: 600; }
+.compare .no { color: var(--stone-text); }
+@media (max-width: 759px) {
+  .compare-scroll { overflow: visible; background: none; border-radius: 0; }
+  .compare { min-width: 0; }
+  .compare thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .compare tr { display: block; background: var(--white); border-radius: var(--radius-md); padding: 6px 18px; margin-bottom: 10px; }
+  .compare tbody th { display: block; width: auto; border-top: 0; padding: 14px 0 10px; font-size: 1rem; }
+  .compare td { display: grid; grid-template-columns: 9.5rem 1fr; gap: 12px; padding: 10px 0; }
+  .compare td::before { content: attr(data-label); color: var(--stone-text); font-weight: 400; }
+  .compare td.us { background: none; }
+  .compare td.us::before { color: var(--rust-text); font-weight: 600; }
+}
+.compare-note { margin: 14px 0 0; font-size: 0.86rem; color: var(--stone-text); max-width: 70ch; }
+
+/* Privacy and safety promises */
+.promises { list-style: none; margin: 0; padding: 0; display: grid; }
+.promises li { display: grid; grid-template-columns: 28px 1fr; gap: 14px; padding: 20px 0; border-top: 1px solid #D3D0CF; }
+.promises li:last-child { border-bottom: 1px solid #D3D0CF; }
+.promises svg { width: 22px; height: 22px; color: var(--rust); margin-top: 2px; }
+.promises strong { display: block; font: 600 1.15rem/1.3 "Urbanist", sans-serif; }
+.promises span { display: block; margin-top: 4px; color: #3A3A3A; font-size: 0.92rem; }
+
+/* What's new */
+.news { background: var(--white); border-radius: var(--radius-lg); padding: 28px 22px; }
+@media (min-width: 760px) { .news { padding: 36px 40px; } }
+.news time { font: 600 0.86rem/1 "Manrope", sans-serif; color: var(--stone-text); }
+.news ul { margin: 18px 0 22px; padding-left: 1.1em; display: grid; gap: 10px; }
+.news li::marker { color: var(--rust); }
+.news a { font-weight: 600; text-underline-offset: 3px; }
+
+/* FAQ */
+.faq { border-top: 1px solid #D3D0CF; }
+.faq details { border-bottom: 1px solid #D3D0CF; }
+.faq summary {
+  list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 20px;
+  padding: 20px 0; min-height: 44px; font: 600 1.1rem/1.35 "Urbanist", sans-serif;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after {
+  content: ""; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--white);
+  background-image: linear-gradient(var(--ink), var(--ink)), linear-gradient(var(--ink), var(--ink));
+  background-size: 12px 1.6px, 1.6px 12px; background-position: center; background-repeat: no-repeat;
+  transition: transform .25s cubic-bezier(.16,1,.3,1);
+}
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq summary:hover { color: var(--rust-text); }
+.faq details p { margin: 0 0 22px; color: #3A3A3A; max-width: 64ch; }
+.faq code { font-size: 0.86em; background: var(--white); padding: 1px 6px; border-radius: 6px; }
+
 /* Footer */
-footer { padding-top: 56px; padding-bottom: 40px; display: grid; gap: 24px; }
-@media (min-width: 900px) { footer { grid-template-columns: 1fr auto; align-items: end; } }
-footer .big { font-family: "Urbanist", sans-serif; font-weight: 600; font-size: clamp(4rem, 16vw, 12rem); line-height: .8; letter-spacing: -0.05em; margin: 0; }
+footer.sheet { padding-top: 96px; padding-bottom: 32px; }
+.foot-top { display: grid; grid-template-columns: 1fr 1fr; gap: 36px 24px; padding-bottom: 40px; border-bottom: 1px solid #D3D0CF; }
+.foot-top > :first-child { grid-column: 1 / -1; }
+@media (min-width: 900px) { .foot-top { grid-template-columns: 2fr 1fr 1fr; align-items: start; } .foot-top > :first-child { grid-column: auto; } }
+footer .big { font-family: "Urbanist", sans-serif; font-weight: 600; font-size: clamp(4rem, 12vw, 9rem); line-height: .8; letter-spacing: -0.04em; margin: 0; }
 footer .big span { color: var(--rust); }
-footer ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
-footer ul a { display: inline-block; padding: 12px 20px; border-radius: 999px; background: var(--white); text-decoration: none; font-weight: 600; font-size: 0.9rem; }
-footer ul a:hover { background: var(--ink); color: var(--white); }
-footer small { grid-column: 1 / -1; color: var(--stone-text); }
+footer .tagline { margin: 22px 0 0; color: #3A3A3A; max-width: 36ch; }
+footer h2 { margin: 0 0 14px; font: 600 0.82rem/1 "Manrope", sans-serif; letter-spacing: 0.05em; text-transform: uppercase; color: var(--stone-text); }
+footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+footer ul a { display: inline-block; padding: 8px 0; text-decoration: none; font-weight: 600; }
+footer ul a:hover { color: var(--rust-text); text-decoration: underline; text-underline-offset: 3px; }
+.foot-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-top: 20px; font-size: 0.82rem; color: var(--stone-text); }
+.foot-bottom p { margin: 0; }
+.foot-bottom a { color: var(--ink); text-underline-offset: 3px; }
 </style>
 </head>
 <body>
 
-<!-- Procedural Martian terrain shared by the planet and every texture tile, so the page needs no image files. -->
+<!-- Procedural Martian terrain for the small accents, so the page needs no image files. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
-    <filter id="rock-a" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="6" seed="4" result="n"/>
-      <feDiffuseLighting in="n" surfaceScale="7" lighting-color="#F2B08A" result="lit"><feDistantLight azimuth="235" elevation="38"/></feDiffuseLighting>
-      <feComposite in="lit" in2="SourceGraphic" operator="arithmetic" k1="1.15" k2="0" k3="0" k4="0"/>
-    </filter>
     <filter id="rock-b" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
       <feTurbulence type="fractalNoise" baseFrequency="0.02 0.035" numOctaves="5" seed="11" result="n"/>
       <feDiffuseLighting in="n" surfaceScale="9" lighting-color="#E8A27A" result="lit"><feDistantLight azimuth="200" elevation="30"/></feDiffuseLighting>
@@ -323,18 +416,6 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
     <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#C9662F"/><stop offset="1" stop-color="#4A1B0A"/>
     </linearGradient>
-    <radialGradient id="shade" cx=".36" cy=".32" r=".78">
-      <stop offset="0" stop-color="#FFE3CC" stop-opacity=".35"/>
-      <stop offset=".35" stop-color="#000" stop-opacity="0"/>
-      <stop offset=".7" stop-color="#1A0803" stop-opacity=".55"/>
-      <stop offset=".92" stop-color="#0D0401" stop-opacity=".92"/>
-      <stop offset="1" stop-color="#0D0401" stop-opacity=".97"/>
-    </radialGradient>
-    <radialGradient id="glow" cx=".5" cy=".5" r=".5">
-      <stop offset=".86" stop-color="#E9A27A" stop-opacity=".35"/><stop offset="1" stop-color="#E9A27A" stop-opacity="0"/>
-    </radialGradient>
-    <filter id="soft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="14"/></filter>
-    <clipPath id="disc"><circle cx="500" cy="500" r="400"/></clipPath>
   </defs>
 </svg>
 
@@ -348,39 +429,33 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
           <li><a href="#demo">Live demo</a></li>
           <li><a href="#say">Commands</a></li>
           <li><a href="#rules">Rules</a></li>
-          <li><a href="https://github.com/Eiza-1/mars">GitHub</a></li>
         </ul>
       </nav>
-      <a class="pill ghost" href="#install">Install</a>
+      <div class="nav-actions">
+        <a class="pill ghost mars-hover gh" href="https://github.com/Eiza-1/mars"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="gh-label">GitHub</span></a>
+        <a class="pill ghost mars-hover" href="#install">Install</a>
+      </div>
     </header>
 
     <section class="hero" aria-labelledby="hero-title">
       <svg class="ghost-word" viewBox="0 0 1000 300" aria-hidden="true" focusable="false"><text x="500" y="250" text-anchor="middle" fill="#E3E1E1" font-family="Urbanist, sans-serif" font-weight="500" font-size="330" letter-spacing="-13">mars</text></svg>
-      <div class="planet-wrap" aria-hidden="true">
-        <svg viewBox="0 0 1000 1000">
-          <circle cx="500" cy="500" r="430" fill="url(#glow)"/>
-          <g clip-path="url(#disc)">
-            <rect x="100" y="100" width="800" height="800" fill="url(#sand)" filter="url(#rock-a)"/>
-            <ellipse cx="430" cy="540" rx="260" ry="30" fill="#4A1808" opacity=".45" filter="url(#soft)" transform="rotate(-12 430 540)"/>
-            <ellipse cx="530" cy="185" rx="95" ry="26" fill="#F4E6DA" opacity=".5" filter="url(#soft)"/>
-            <circle cx="500" cy="500" r="400" fill="url(#shade)"/>
-          </g>
-          <circle cx="905" cy="165" r="26" fill="#8E6A58"/>
-          <circle cx="905" cy="165" r="26" fill="url(#shade)"/>
-          <circle cx="92" cy="760" r="12" fill="#7C5A4A"/>
-          <g fill="#B8501F" opacity=".7">
-            <circle cx="150" cy="430" r="4"/><circle cx="176" cy="470" r="2.5"/><circle cx="860" cy="610" r="5"/>
-            <circle cx="884" cy="660" r="3"/><circle cx="230" cy="880" r="3.5"/><circle cx="780" cy="905" r="2.5"/>
-          </g>
-        </svg>
-      </div>
-
       <div class="hero-grid">
         <div>
           <a class="pill" href="#how">See how it works</a>
           <h1 id="hero-title">Ship clean work with any&nbsp;agent</h1>
         </div>
         <p class="lede">MARS is a skill for Claude Code, Codex, Cursor, and other coding agents. It keeps secrets, internal notes, and AI signatures out of your repo, and makes your agent commit, revert, and deploy like a senior engineer.</p>
+        <figure class="shell" aria-label="Example: MARS stops a commit that would publish a key and tool state">
+          <figcaption class="shell-top"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="url(#sand)"/><circle cx="9.4" cy="4.6" r="1.3" fill="#D9773A"/></svg>mars preflight<span class="where">~/client-site</span></figcaption>
+<pre><span style="--i:0"><span class="dim">$</span> <span class="you">git commit -m "update files"</span></span>
+<span style="--i:1">MARS preflight: checking 3 staged files</span>
+<span style="--i:2">  <span class="flag">[private-path]</span> .env</span>
+<span style="--i:3">  <span class="flag">[private-path]</span> .impeccable/state.json</span>
+<span style="--i:4">  <span class="flag">[content]</span> .env:1</span>
+<span style="--i:5"><span class="dim">$</span> <span class="you">git rm --cached .env .impeccable/state.json</span></span>
+<span style="--i:6"><span class="ok">MARS: nothing flagged.</span></span>
+<span style="--i:7"><span class="dim">[main 0c6f2e8]</span> Ignore design-tool state and env files</span></pre>
+        </figure>
         <div class="stats">
           <div class="stat">
             <b>10</b>
@@ -417,9 +492,6 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
       <div class="top"><span class="arrow" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 11 11 3M5 3h6v6"/></svg></span></div>
       <div><b>1 scan</b><p>before every commit, covering keys, private paths, and agent configs</p></div>
     </div>
-    <div class="fact image" aria-hidden="true">
-      <svg class="tex" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice"><rect width="400" height="400" fill="url(#sand)" filter="url(#rock-b)"/></svg>
-    </div>
     <div class="fact">
       <div class="top"><span class="arrow" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 11 11 3M5 3h6v6"/></svg></span></div>
       <div><b>0 values</b><p>printed when a secret is found. You see the file and line, never the key</p></div>
@@ -430,7 +502,7 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
     </div>
   </section>
 
-  <section class="ps" aria-labelledby="problem-title">
+  <section class="ps" aria-label="The problem and the solution">
     <div class="card dark">
       <h2 id="problem-title">The problem</h2>
       <p>Ask an AI agent to "commit this" and you often get a vague message, a co-author line with the tool's name, and whatever was lying in the folder: an <code>.env</code>, design-tool state, the client brief.</p>
@@ -441,15 +513,6 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
 <span class="h">  .impeccable/state.json  | 88 +</span>
 <span class="h">7be0d14</span> <span class="bad">fix bug</span>
 <span class="h">  src/auth.test.ts        |  4 -</span>   <span class="bad">assertions removed</span></pre>
-    </div>
-    <div class="card image" aria-hidden="true">
-      <svg class="tex" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice"><rect width="600" height="600" fill="url(#dusk)" filter="url(#rock-c)"/></svg>
-    </div>
-  </section>
-
-  <section class="ps flip" aria-labelledby="solution-title">
-    <div class="card image" aria-hidden="true">
-      <svg class="tex" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice"><rect width="600" height="600" fill="url(#sand)" filter="url(#rock-a)"/></svg>
     </div>
     <div class="card light">
       <h2 id="solution-title">The solution</h2>
@@ -470,21 +533,18 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
     </div>
     <div class="steps">
       <article class="step">
-        <div class="bg" aria-hidden="true"><svg class="tex" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice"><rect width="300" height="400" fill="url(#sand)" filter="url(#rock-b)"/></svg></div>
         <div class="in">
           <div class="head"><h3>Plan the change</h3><span class="n">01</span></div>
           <p>Your agent states goal, scope, and assumptions, follows your CLAUDE.md or AGENTS.md, and touches only the lines the task needs.</p>
         </div>
       </article>
       <article class="step">
-        <div class="bg" aria-hidden="true"><svg class="tex" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice"><rect width="300" height="400" fill="url(#dusk)" filter="url(#rock-a)"/></svg></div>
         <div class="in">
           <div class="head"><h3>Scan and commit</h3><span class="n">02</span></div>
           <p>It runs <code>preflight.sh</code> on staged files, then writes a commit that matches your history and explains why. Before a pull request, it checks the whole branch.</p>
         </div>
       </article>
       <article class="step">
-        <div class="bg" aria-hidden="true"><svg class="tex" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice"><rect width="300" height="400" fill="url(#sand)" filter="url(#rock-c)"/></svg></div>
         <div class="in">
           <div class="head"><h3>Push and verify</h3><span class="n">03</span></div>
           <p>Only when you ask. Then it checks the pipeline and the live URL before calling the work done.</p>
@@ -590,8 +650,46 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
     </div>
   </section>
 
+
+  <section class="split" id="compare" aria-labelledby="compare-title">
+    <header>
+      <h2 id="compare-title">How MARS fits with your other tools</h2>
+      <p>MARS shapes how an agent works, not only what it commits. It runs alongside a secret scanner or a hook manager rather than replacing them.</p>
+    </header>
+    <div>
+      <div class="compare-scroll" role="region" aria-labelledby="compare-title" tabindex="0">
+        <table class="compare">
+          <thead>
+            <tr><th scope="col"><span class="sr-only">Feature</span></th><th scope="col" class="us">MARS</th><th scope="col">Secret scanner<br>(such as gitleaks)</th><th scope="col">Hook manager<br>(such as Husky)</th><th scope="col">Agent with no rules</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Finds keys in staged files</th><td data-label="MARS" class="us">Common key patterns</td><td data-label="Secret scanner">Large, tuned rule set</td><td data-label="Hook manager" class="no">Runs the checks you add</td><td data-label="No rules" class="no">No</td></tr>
+            <tr><th scope="row">Keeps private files out (.env, briefs, tool state)</th><td data-label="MARS" class="us">Yes</td><td data-label="Secret scanner" class="no">Secrets only</td><td data-label="Hook manager" class="no">Runs the checks you add</td><td data-label="No rules" class="no">No</td></tr>
+            <tr><th scope="row">Checks agent configs (MCP servers, hooks, permissions)</th><td data-label="MARS" class="us">Yes</td><td data-label="Secret scanner" class="no">Secrets only</td><td data-label="Hook manager" class="no">No</td><td data-label="No rules" class="no">No</td></tr>
+            <tr><th scope="row">Blocks AI co-author lines</th><td data-label="MARS" class="us">Yes</td><td data-label="Secret scanner" class="no">No</td><td data-label="Hook manager" class="no">Runs the checks you add</td><td data-label="No rules" class="no">Often adds them</td></tr>
+            <tr><th scope="row">Plans, tests, and keeps diffs small</th><td data-label="MARS" class="us">Yes</td><td data-label="Secret scanner" class="no">No</td><td data-label="Hook manager" class="no">No</td><td data-label="No rules" class="no">Varies</td></tr>
+            <tr><th scope="row">Safe undo and history cleanup</th><td data-label="MARS" class="us">Yes</td><td data-label="Secret scanner" class="no">No</td><td data-label="Hook manager" class="no">No</td><td data-label="No rules" class="no">Varies</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="compare-note">If your team needs audited secret detection for compliance, keep a dedicated scanner in CI. MARS catches the common cases before they leave your machine.</p>
+    </div>
+  </section>
+
+  <section class="split" id="safety" aria-labelledby="safety-title">
+    <header>
+      <h2 id="safety-title">What MARS will never do</h2>
+      <p>It reads your repo, so it should be clear about what it does with it. The rules are plain text and the scanner is one shell script you can read before installing.</p>
+    </header>
+    <ul class="promises">
+      <li><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="9.5"/><path d="m7 11.3 2.7 2.7L15 8.6"/></svg><div><strong>Send your code anywhere</strong><span>MARS has no server, account, analytics, or tracking. The scanner runs on your machine with git and bash.</span></div></li>
+      <li><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="9.5"/><path d="m7 11.3 2.7 2.7L15 8.6"/></svg><div><strong>Print a secret it finds</strong><span>You see the file and line number, never the value, so a key cannot leak into your terminal or chat log.</span></div></li>
+      <li><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="9.5"/><path d="m7 11.3 2.7 2.7L15 8.6"/></svg><div><strong>Push, publish, or rewrite history on its own</strong><span>Only when you ask. Before any rewrite it makes a backup branch and uses <code>--force-with-lease</code>.</span></div></li>
+      <li><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="9.5"/><path d="m7 11.3 2.7 2.7L15 8.6"/></svg><div><strong>Overwrite your hooks or settings</strong><span>Existing hooks, Husky setups, and <code>.claude/</code> settings are left alone. It prints the lines to add instead.</span></div></li>
+    </ul>
+  </section>
+
   <section class="install" id="install" aria-labelledby="install-title">
-    <div class="bg" aria-hidden="true"><svg class="tex" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice"><rect width="1200" height="600" fill="url(#dusk)" filter="url(#rock-a)"/></svg></div>
     <div class="in">
       <div>
         <h2 id="install-title">Install MARS in one command</h2>
@@ -609,16 +707,77 @@ footer small { grid-column: 1 / -1; color: var(--stone-text); }
       </div>
     </div>
   </section>
+
+  <section class="split" id="news" aria-labelledby="news-title">
+    <header>
+      <h2 id="news-title">What's new</h2>
+      <p>MARS is updated in batches. Say "update mars" to get the latest.</p>
+    </header>
+    <div class="news">
+      <time datetime="2026-12-02">Released 2 December 2026</time>
+      <ul>
+        <li>Checks a whole branch before a pull request, including commit messages and leftover debug code.</li>
+        <li>Checks agent configs for unpinned MCP servers, downloads piped into a shell, and over-broad permissions.</li>
+        <li>New <code>mars-setup</code> skill fits the checks to an existing repo without replacing its settings.</li>
+        <li>Quieter test runs, judged by the command's own exit status.</li>
+      </ul>
+      <a href="https://github.com/Eiza-1/mars/releases">All release notes on GitHub</a>
+    </div>
+  </section>
+
+  <section class="split" id="faq" aria-labelledby="faq-title">
+    <header>
+      <h2 id="faq-title">Questions</h2>
+      <p>Something not covered here? <a href="https://github.com/Eiza-1/mars/issues">Open an issue on GitHub.</a></p>
+    </header>
+    <div class="faq">
+      <details><summary>What exactly is MARS?</summary><p>The discipline layer between raw AI speed and ship-ready code. Installed directly into Claude Code, Codex, and other agents as lean skills and local shell scripts, MARS cuts wasted token usage, blocks leaked credentials and AI boilerplate, and turns messy working trees into clean commits and human-grade releases. No external app, daemon, or account required.</p></details>
+      <details><summary>Does MARS send my code or data anywhere?</summary><p>No. MARS has no server, account, or analytics, and the scanner runs locally. Your agent still works under its own provider's terms, as it does without MARS.</p></details>
+      <details><summary>Which agents does it work with?</summary><p>Claude Code and Codex have one-line installers. Cursor, GitHub Copilot, Gemini CLI, Windsurf, and other agents that read skills install it through the open-source skills CLI.</p></details>
+      <details><summary>Will it push or change my history without asking?</summary><p>No. Commits, pushes, releases, and history rewrites happen only when you ask. Before a rewrite it creates a backup branch, and on shared branches it undoes changes with <code>git revert</code> instead.</p></details>
+      <details><summary>Will my commits still look like mine?</summary><p>Yes. It reads your recent history first and matches its style, uses prefixes such as <code>feat:</code> only if your repo already does, and adds no AI co-author lines.</p></details>
+      <details><summary>Does it replace a secret scanner like gitleaks?</summary><p>No. It catches common key patterns and private files before they leave your machine. For audited compliance scanning, keep a dedicated scanner in CI as well.</p></details>
+      <details><summary>Does it work on Windows?</summary><p>Yes. Install with PowerShell or Git Bash. The scanner needs bash, which Git for Windows includes, and the photo-location check uses the perl that comes with it.</p></details>
+      <details><summary>I already use Husky or my own git hooks. Will it conflict?</summary><p>No. The MARS hook is optional, and it refuses to replace existing hooks or a <code>core.hooksPath</code> setup. It prints the lines to add to yours instead.</p></details>
+      <details><summary>Can I turn the checks off for a quick prototype?</summary><p>Yes. Say "prototype mode" or "skip preflight". It still runs a quick secret search before committing, so a key never slips through.</p></details>
+      <details><summary>I already committed a secret. What now?</summary><p>Revoke and rotate the key at its provider first: removing it from history alone is not enough. Then say "I committed a secret" and MARS walks through the cleanup, asking before any rewrite.</p></details>
+      <details><summary>How do I update or remove it?</summary><p>Say "update mars" or "uninstall mars", or in Claude Code type <code>/mars update</code> or <code>/mars uninstall</code>.</p></details>
+      <details><summary>Is it free?</summary><p>Yes. MARS is open source under the MIT licence.</p></details>
+    </div>
+  </section>
 </main>
 
 <footer class="sheet">
-  <p class="big" aria-hidden="true">mars<span>.</span></p>
-  <ul>
-    <li><a href="https://github.com/Eiza-1/mars">GitHub</a></li>
-    <li><a href="https://github.com/Eiza-1/mars/blob/main/skills/mars/SKILL.md">Read the rules</a></li>
-    <li><a href="https://github.com/Eiza-1/mars/issues">Report an issue</a></li>
-  </ul>
-  <small>Open source under the MIT licence. Agent names and logos belong to their owners. Built by <a href="https://github.com/Eiza-1" target="_blank" rel="noopener noreferrer">Eiza™</a></small>
+  <div class="foot-top">
+    <div>
+      <p class="big" aria-hidden="true">mars<span>.</span></p>
+      <p class="tagline">Rules and checks that keep your agent's work clean, private, and easy to undo.</p>
+    </div>
+    <nav aria-labelledby="foot-product">
+      <h2 id="foot-product">Product</h2>
+      <ul>
+        <li><a href="#install">Install</a></li>
+        <li><a href="#demo">Live demo</a></li>
+        <li><a href="#say">Commands</a></li>
+        <li><a href="#rules">Rules</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+    </nav>
+    <nav aria-labelledby="foot-resources">
+      <h2 id="foot-resources">Resources</h2>
+      <ul>
+        <li><a href="https://github.com/Eiza-1/mars">GitHub</a></li>
+        <li><a href="https://github.com/Eiza-1/mars/releases">Release notes</a></li>
+        <li><a href="https://github.com/Eiza-1/mars/issues">Report an issue</a></li>
+        <li><a href="privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/Eiza-1/mars/blob/main/LICENSE">MIT licence</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="foot-bottom">
+    <p>Open source under the MIT licence. Agent names and logos belong to their owners.</p>
+    <p>Built by <a href="https://github.com/Eiza-1" target="_blank" rel="noopener noreferrer">Eiza™</a></p>
+  </div>
 </footer>
 
 <script>
