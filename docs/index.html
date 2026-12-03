@@ -211,6 +211,12 @@ code, pre { font-family: "JetBrains Mono", ui-monospace, monospace; }
 .rule p { margin: 0; font-size: 0.9rem; color: #3A3A3A; }
 .rule code { font-size: 0.85em; }
 #say .rule code { display: block; margin-top: 8px; }
+@media (min-width: 760px) { #say .rule.wide { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 32px; align-items: center; } }
+#say .rule, #say .rule > div { min-width: 0; }
+.eta-sample { margin: 12px 0 0; padding: 12px 16px; border-radius: 14px; background: var(--ink); color: #E6E6E6; font: 400 0.78rem/1.5 "JetBrains Mono", monospace; white-space: pre; overflow-x: auto; }
+@media (min-width: 760px) { .eta-sample { margin: 0; } }
+.eta-sample .r { color: #E08A5A; }
+.eta-sample .d { color: #8A8A8A; }
 
 /* Install banner */
 .install { margin-top: 96px; border-radius: var(--radius-xl); overflow: hidden; color: var(--white); background: #2A1309; scroll-margin-top: 16px; }
@@ -626,6 +632,7 @@ footer ul a:hover { color: var(--rust-text); text-decoration: underline; text-un
       <div class="rule"><h3>Remove AI attribution</h3><p>AI co-author lines listed, then removed if you agree.<code>/mars credits</code></p></div>
       <div class="rule"><h3>Polish this repo</h3><p>A clearer README, description, and topics.<code>/mars polish</code></p></div>
       <div class="rule"><h3>Make the repo private</h3><p>A hosting warning before anything changes.<code>/mars private</code></p></div>
+      <div class="rule wide"><div><h3>Show progress and ETA</h3><p>A live line with real timings, no tokens used.<code>/mars eta</code></p></div><pre class="eta-sample" aria-label="Example ETA line: npm test, 42 seconds of about 1 minute 10, landing in about 28 seconds"><span class="r">◐ mars</span>  npm test  <span class="d">·······</span><span class="r">◉</span><span class="d">─────</span>  0:42 / ~1:10  landing in ~28s</pre></div>
     </div>
   </section>
 
@@ -742,6 +749,7 @@ footer ul a:hover { color: var(--rust-text); text-decoration: underline; text-un
       <details><summary>Can I turn the checks off for a quick prototype?</summary><p>Yes. Say "prototype mode" or "skip preflight". It still runs a quick secret search before committing, so a key never slips through.</p></details>
       <details><summary>I already committed a secret. What now?</summary><p>Revoke and rotate the key at its provider first: removing it from history alone is not enough. Then say "I committed a secret" and MARS walks through the cleanup, asking before any rewrite.</p></details>
       <details><summary>How do I update or remove it?</summary><p>Say "update mars" or "uninstall mars", or in Claude Code type <code>/mars update</code> or <code>/mars uninstall</code>.</p></details>
+      <details><summary>Can I see how long a command will take?</summary><p>Yes. Say "show progress and ETA" and MARS shows the running command with an estimate learned from your own past runs, in Claude Code's status bar or in a small window beside Codex, Gemini CLI, Copilot, or Cursor. It uses no tokens and never guesses: a new command shows elapsed time until it has a history.</p></details>
       <details><summary>Is it free?</summary><p>Yes. MARS is open source under the MIT licence.</p></details>
     </div>
   </section>

@@ -36,14 +36,15 @@ swap('trigger', qr/polishing a README or repo, releasing, installing the MARS ho
     'polishing a README or repo, releasing, or invoked via /mars.');
 swap('scanner claim', qr/surgical diffs, secret scanning, zero/, 'surgical diffs, secret checks, zero');
 swap('menu check', qr/^Check:   audit, hook$/m, 'Check:   audit');
-swap('menu self', qr/^MARS:    update, uninstall\n/m, '');
+swap('menu self', qr/^MARS:    eta, update, uninstall\n/m, '');
 swap('audit row', qr/Run preflight with `--all` and with `--history`, review the hits, and report\. Change nothing\./,
     'Run the section 6 checks on every tracked file and commit message, review the hits, and report. Change nothing.');
 swap('hook row', qr/^\| `hook` \|.*\n/m, '');
 swap('commit row', qr/Scan, then make one commit/, 'Run the section 6 checks, then make one commit');
 swap('credits row', qr/Run preflight with `--history` and list the commits\./,
     'List the commits found by the section 6 message check.');
-swap('update rows', qr/^\| `update` \|.*\n\| `uninstall` \|.*\n/m, '');
+swap('update rows', qr/^\| `eta` \|.*\n\| `update` \|.*\n\| `uninstall` \|.*\n/m, '');
+swap('eta rule', qr/Never estimate durations; when the MARS ETA line is on, it shows real timings\./, 'Never estimate durations.');
 swap('managing', qr/^\*\*Managing MARS:\*\*.*?(?=^### 1\.)/ms, '');
 swap('scanner rules', qr/^- \*\*Run Check Script First:\*\*.*?(?=^- \*\*Evaluate scripts)/ms, <<'MD');
 - **Check Before Committing:** Run these from the repo root and review every hit. They find candidates; you decide. Never print a matched value, only its file and line.

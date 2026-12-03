@@ -16,7 +16,7 @@ Check:   audit, hook
 Ship:    commit, push, release
 Rescue:  undo, leak, credits
 Present: polish, private
-MARS:    update, uninstall
+MARS:    eta, update, uninstall
 
 Example: /mars audit
 ```
@@ -37,8 +37,9 @@ Example: /mars audit
 | `credits` | "remove AI attribution" | Run preflight with `--history` and list the commits. Explain that rewriting changes commit ids and needs a force push, then ask before following `references/git-recovery.md`. |
 | `polish` | "polish this repo" | Apply section 9 to the README and the GitHub About fields. Show the changes before publishing them. |
 | `private` | "make the repo private" | Give the hosting warning from section 8 and ask before changing visibility. |
+| `eta` | "show progress and ETA" | Run `bash <skill-dir>/scripts/eta.sh on` and relay its output. Outside Claude Code add `--agent codex`, `gemini`, `copilot`, or `cursor`. `eta off` runs it with `off`. |
 | `update` | "update mars" | Run the check, then the update if a newer version exists (see Managing MARS). Report both versions and say to start a new session. |
-| `uninstall` | "uninstall mars" | Name the folder to be removed and ask first. Mention that hooks in repos stay until `--uninstall-hook` is run there. |
+| `uninstall` | "uninstall mars" | Name the folder to be removed and ask first. If MARS ETA is on, run `eta.sh off` first. Mention that hooks in repos stay until `--uninstall-hook` is run there. |
 
 **Managing MARS:** Use the first method that matches this skill's own folder.
 - **The path contains `plugins/cache`:** it is a Claude Code plugin. Find its id with `claude plugin list`, then run `claude plugin update <id>` or `claude plugin uninstall <id>`.
@@ -150,4 +151,4 @@ Example: /mars audit
 
 ### 10. Communication
 - **Zero Fluff & No Code Walkthroughs:** Skip sycophantic openers ("You're absolutely right!"), do not explain what your code does line-by-line in chat unless asked, respect user verbosity preferences, and never end responses with bulleted recaps of changes already visible in the diff. Do state what was verified and how, and give the exact command for anything the user must run themselves.
-- **Step Progress & Rough ETA:** Before running heavy commands (builds, full test suites, installs) or multi-step tasks, state the remaining steps and a realistic rough time range (e.g., `[1/3] Patching auth -> typecheck (~15s) -> tests (~1-2m)`). Give a single-line status update between phases and never invent fake second-by-second countdowns.
+- **Remaining Steps, No Guessed Times:** For tasks with several steps, state the remaining steps in one line before starting. Never estimate durations; when the MARS ETA line is on, it shows real timings.

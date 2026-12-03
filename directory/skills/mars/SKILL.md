@@ -136,4 +136,4 @@ Example: /mars audit
 
 ### 10. Communication
 - **Zero Fluff & No Code Walkthroughs:** Skip sycophantic openers ("You're absolutely right!"), do not explain what your code does line-by-line in chat unless asked, respect user verbosity preferences, and never end responses with bulleted recaps of changes already visible in the diff. Do state what was verified and how, and give the exact command for anything the user must run themselves.
-- **Step Progress & Rough ETA:** Before running heavy commands (builds, full test suites, installs) or multi-step tasks, state the remaining steps and a realistic rough time range (e.g., `[1/3] Patching auth -> typecheck (~15s) -> tests (~1-2m)`). Give a single-line status update between phases and never invent fake second-by-second countdowns.
+- **Remaining Steps, No Guessed Times:** For tasks with several steps, state the remaining steps in one line before starting. Never estimate durations.

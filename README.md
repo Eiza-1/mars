@@ -77,6 +77,7 @@ Not sure where to start? Type `/mars` in Claude Code, or "mars help" in other ag
 |  | "check this branch before the PR" | Ask the agent | Changed files and messages checked, plus debug leftovers |
 | **Present** | "polish this repo" | `/mars polish` | A clearer README, description, and topics |
 |  | "make the repo private" | `/mars private` | A hosting warning before anything changes |
+| **Watch** | "show progress and ETA" | `/mars eta` | A live line with real timings, no tokens used |
 
 The scanner also runs on its own, from the root of any repo. The path shown is for the script install; with the plugin, ask the agent to run it.
 
@@ -102,6 +103,16 @@ It leaves existing hooks or a `core.hooksPath` setup (such as Husky) alone and p
 Files that steer an agent get extra checks: `.claude/`, `.mcp.json`, `hooks/`, and `CLAUDE.md`. The scanner flags MCP servers started with `npx -y` and no pinned version, hooks that pipe a download into a shell, `Bash(*)` or bypassed permissions, bearer tokens, and hidden Unicode characters, and warns about lines that read like injected instructions. Shared files such as `.claude/settings.json` can be committed; `*.local.*` files cannot.
 
 Say "set up MARS in this repo" and the `mars-setup` skill proposes only the checks that fit the project, merging into existing `.claude/` settings instead of replacing them.
+
+### Progress and ETA
+
+Say "show progress and ETA" (`/mars eta` in Claude Code) to see what your agent is running and when it should finish:
+
+```text
+◐ mars  npm test  ·······◉─────  0:42 / ~1:10  landing in ~28s
+```
+
+Estimates come from how long the same command took on your machine before; a command it has not seen shows elapsed time only. In Claude Code the line sits in the status bar. Codex, Gemini CLI, GitHub Copilot CLI, and Cursor have no status bar for it, so their timings show in a small window you open next to the agent with `eta.sh watch`. It runs from the agents' hooks, uses no tokens, and keeps its timings in `~/.mars/eta` on your machine. Say "mars eta off" to remove it.
 
 ## How it works
 
