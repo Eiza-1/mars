@@ -37,8 +37,8 @@ if ($HOOK{$sub}) {
         my $raw = do { local $/; <STDIN> };
         if ($sub eq 'start') { hook_start($raw) }
         elsif ($sub eq 'end') { hook_end($raw) }
-        elsif ($sub eq 'turn-start') { turn_start() }
-        else { turn_end() }
+        elsif ($sub eq 'turn-start') { turn_start($raw) }
+        else { turn_end($raw) }
     };
     exit 0;
 }
@@ -56,7 +56,7 @@ if ($sub eq 'key' || $sub eq 'display') {
     exit 0;
 }
 if ($sub eq 'line') { print line(), "\n"; exit 0; }
-if ($sub eq 'merge') { my $code = eval { merge(@rest[0 .. 2]) }; print $@ unless defined $code; exit($code // 1); }
+if ($sub eq 'merge') { my $code = eval { merge(@rest[0 .. 3]) }; print $@ unless defined $code; exit($code // 1); }
 if ($sub eq 'unmerge') { my $code = eval { unmerge(@rest[0 .. 1]) }; print $@ unless defined $code; exit($code // 1); }
 print STDERR "Usage: eta.pl start|end|turn-start|turn-end [--agent <a>] | extract <a> | key <cmd> | display <cmd> | line\n";
 exit 2;
@@ -64,6 +64,7 @@ exit 2;
 # ---------- data ----------
 
 sub dir { return $ENV{MARS_ETA_DIR} || (($ENV{HOME} || $ENV{USERPROFILE} || '.') . '/.mars/eta'); }
+sub stale { return 6 * 3600; }    # a command "running" this long was killed before its end hook fired
 sub now { return defined $ENV{MARS_ETA_NOW} && $ENV{MARS_ETA_NOW} ne '' ? int($ENV{MARS_ETA_NOW}) : time; }
 
 sub read_lines {
@@ -112,6 +113,9 @@ sub decode_json_text {
 
 sub str { my ($v) = @_; return defined $v && !ref $v ? "$v" : ''; }
 
+# Claude Code sends the same session_id to every hook and to the status line; other agents send none.
+sub session_of { my ($in) = @_; return ref $in eq 'HASH' ? str($in->{session_id}) =~ s/[\t\r\n]//gr : ''; }
+
 # Codex documents tool_input.command as a string; accept an argv array too.
 sub command_of {
     my ($v) = @_;
@@ -127,10 +131,14 @@ sub input_command {
 # Returns (id, command) for a shell tool call, or () for anything else.
 sub extract {
     my ($who, $raw) = @_;
-    my $in = decode_json_text($raw) or return ();
+    my $in = ref $raw ? $raw : decode_json_text($raw);
+    return () unless $in;
     my ($id, $command) = ('', '');
+    # A background command returns at once; timing it would record 0 s for a long job.
+    return () if ref $in->{tool_input} eq 'HASH' && $in->{tool_input}{run_in_background};
     if ($who eq 'claude' || $who eq 'codex') {
-        return () unless str($in->{tool_name}) eq 'Bash';
+        my $tool = str($in->{tool_name});
+        return () unless $tool eq 'Bash' || ($who eq 'claude' && $tool eq 'PowerShell');
         $id = str($in->{tool_use_id});
         $command = input_command($in);
     } elsif ($who eq 'gemini') {
@@ -173,33 +181,52 @@ sub display_of { return substr(($_[0] =~ s/[\t\r\n]/ /gr), 0, 24); }
 
 # ---------- hooks ----------
 
+# running: id, key, display, start, session. Entries past stale() are dropped on the next start.
 sub hook_start {
     my ($raw) = @_;
-    my ($id, $cmd) = extract($agent, $raw) or return;
+    my $in = decode_json_text($raw) or return;
+    my ($id, $cmd) = extract($agent, $in) or return;
     ensure_dir() or return;
-    write_lines('running', read_lines('running'), join("\t", $id, key_of($cmd), display_of($cmd), now()));
+    my $now = now();
+    my @live = grep { my @f = split /\t/, $_, -1; @f >= 4 && $now - $f[3] <= stale() } read_lines('running');
+    write_lines('running', @live, join("\t", $id, key_of($cmd), display_of($cmd), $now, session_of($in)));
 }
 
+# turn: one line per session: session, start, steps, end (empty while the turn runs).
+sub turns { return map { [(split /\t/, $_, -1)[0 .. 3]] } read_lines('turn'); }
+sub save_turns { write_lines('turn', map { join "\t", map { $_ // '' } @$_ } @_); }
+
 sub add_step {
-    my ($turn) = read_lines('turn');
-    return unless defined $turn;
-    my ($start, $steps, $end) = split /\t/, $turn, -1;
-    return if defined $end && $end ne '';
-    write_lines('turn', join("\t", $start, ($steps || 0) + 1, ''));
+    my ($session) = @_;
+    my @t = turns();
+    my ($mine) = grep { $_->[0] eq $session } @t;
+    return unless $mine && ($mine->[3] // '') eq '';
+    $mine->[2] = ($mine->[2] || 0) + 1;
+    save_turns(@t);
+}
+
+# When a turn starts or ends, nothing from that session is still in the foreground: this clears
+# commands that failed, were denied, or were interrupted without an end hook.
+sub drop_session_running {
+    my ($session) = @_;
+    my @running = read_lines('running');
+    my @keep = grep { ((split /\t/, $_, -1)[4] // '') ne $session } @running;
+    write_lines('running', @keep) if @keep != @running;
 }
 
 sub hook_end {
     my ($raw) = @_;
-    decode_json_text($raw) or return;
+    my $in = decode_json_text($raw) or return;
     return unless -d dir();
-    add_step();
-    my ($id, $cmd) = extract($agent, $raw) or return;
+    my $session = session_of($in);
+    add_step($session);
+    my ($id, $cmd) = extract($agent, $in) or return;
     my $display = display_of($cmd);
     my @running = read_lines('running');
     # Pair by tool id when the agent sends one, otherwise by the command text.
     my ($match) = reverse grep {
         my @f = split /\t/, $_, -1;
-        $id ne '' ? $f[0] eq $id : ($f[0] eq '' && $f[2] eq $display);
+        $id ne '' ? $f[0] eq $id : ($f[0] eq '' && $f[2] eq $display && ($f[4] // '') eq $session);
     } @running;
     return unless defined $match;
     my (undef, $key, undef, $started) = split /\t/, $match, -1;
@@ -215,16 +242,25 @@ sub hook_end {
 }
 
 sub turn_start {
+    my ($raw) = @_;
+    my $session = session_of(decode_json_text($raw));
     ensure_dir() or return;
-    write_lines('turn', join("\t", now(), 0, ''));
+    save_turns((grep { $_->[0] ne $session } turns()), [$session, now(), 0, '']);
+    drop_session_running($session);
 }
 
 sub turn_end {
-    my ($turn) = read_lines('turn');
-    return unless defined $turn;
-    my ($start, $steps, $end) = split /\t/, $turn, -1;
-    return if defined $end && $end ne '';
-    write_lines('turn', join("\t", $start, $steps || 0, now()));
+    my ($raw) = @_;
+    my $session = session_of(decode_json_text($raw));
+    return unless -d dir();
+    my @t = turns();
+    my ($mine) = grep { $_->[0] eq $session } @t;
+    if ($mine && ($mine->[3] // '') eq '') {
+        $mine->[2] ||= 0;
+        $mine->[3] = now();
+        save_turns(@t);
+    }
+    drop_session_running($session);
 }
 
 # ---------- display ----------
@@ -245,7 +281,6 @@ sub median {
 }
 
 sub line {
-    my $stale = 6 * 3600;    # a command "running" this long was killed before its end hook fired
     my $cells = 13;
     my $ascii = ascii_only();
     my $color = !defined $ENV{NO_COLOR};
@@ -256,15 +291,21 @@ sub line {
     my ($rust, $dim, $off) = $color ? ("\e[38;5;166m", "\e[2m", "\e[0m") : ('', '', '');
     my $now = now();
 
-    my @running = grep { my @f = split /\t/, $_, -1; @f >= 4 && $now - $f[3] <= $stale } read_lines('running');
+    # Claude Code pipes its session to the status line; the side window has a terminal on stdin.
+    my $session = '';
+    $session = session_of(decode_json_text(do { local $/; <STDIN> })) unless -t STDIN;
+
+    my @running = grep {
+        my @f = split /\t/, $_, -1;
+        @f >= 4 && $now - $f[3] <= stale() && ($session eq '' || ($f[4] // '') eq $session)
+    } read_lines('running');
     if (!@running) {
         my $out = "$rust$g{idle} mars$off  idle";
-        my ($turn) = read_lines('turn');
-        if (defined $turn) {
-            my ($start, $steps, $end) = split /\t/, $turn, -1;
-            if (defined $end && $end ne '') {
-                $out .= sprintf '  last turn %s, %d step%s', span($end - $start), $steps, $steps == 1 ? '' : 's';
-            }
+        my @t = turns();
+        my ($turn) = $session ne '' ? grep { $_->[0] eq $session } @t : sort { ($b->[1] || 0) <=> ($a->[1] || 0) } @t;
+        if ($turn && ($turn->[3] // '') ne '') {
+            my $steps = $turn->[2] || 0;
+            $out .= sprintf '  last turn %s, %d step%s', span($turn->[3] - ($turn->[1] || 0)), $steps, $steps == 1 ? '' : 's';
         }
         return $out;
     }
@@ -308,7 +349,8 @@ sub load_config {
     my $text = do { local $/; <$fh> };
     close $fh;
     return {} if $text =~ /^\s*\z/;
-    my $data = eval { JSON::PP->new->utf8->relaxed->decode($text) };
+    # Strict on purpose: comments or trailing commas would be lost on rewrite, so such files are left alone.
+    my $data = eval { JSON::PP->new->utf8->decode($text) };
     return ref $data eq 'HASH' ? $data : undef;
 }
 
@@ -320,27 +362,36 @@ sub save_config {
         my $old = do { local $/; <$in> };
         close $in;
         return 0 if $old eq $out;
+        # Keep the file as it was before MARS first touched it; later saves never replace that copy.
         require File::Path;
         File::Path::make_path(dir() . '/backup');
-        open my $bak, '>:raw', dir() . "/backup/$backup_name" or die "cannot back up $file\n";
-        print $bak $old;
-        close $bak;
+        my $bak_file = dir() . "/backup/$backup_name";
+        if (!-e $bak_file) {
+            open my $bak, '>:raw', $bak_file or die "cannot back up $file\n";
+            print $bak $old;
+            close $bak or die "cannot back up $file\n";
+        }
     } else {
         require File::Basename;
         require File::Path;
         File::Path::make_path(File::Basename::dirname($file));
     }
-    open my $fh, '>:raw', $file or die "cannot write $file\n";
+    # Write beside the file, then rename, so the agent never reads a half-written config.
+    my $tmp = "$file.mars-tmp";
+    open my $fh, '>:raw', $tmp or die "cannot write $file\n";
     print $fh $out;
-    close $fh or die "cannot write $file\n";
+    close $fh or do { unlink $tmp; die "cannot write $file\n" };
+    rename $tmp, $file or do { unlink $tmp; die "cannot write $file\n" };
     return 1;
 }
 
 # Hook layout for agents that nest commands in matcher groups: [event, matcher or undef, eta.pl arguments].
 sub grouped_hooks {
     my ($who) = @_;
-    return (['UserPromptSubmit', undef, 'turn-start'], ['PreToolUse', 'Bash', 'start --agent claude'],
-            ['PostToolUse', '*', 'end --agent claude'], ['Stop', undef, 'turn-end']) if $who eq 'claude';
+    # A failed command goes to PostToolUseFailure, not PostToolUse; both must end its timing.
+    return (['UserPromptSubmit', undef, 'turn-start'], ['PreToolUse', 'Bash|PowerShell', 'start --agent claude'],
+            ['PostToolUse', '*', 'end --agent claude'], ['PostToolUseFailure', 'Bash|PowerShell', 'end --agent claude'],
+            ['Stop', undef, 'turn-end']) if $who eq 'claude';
     return (['PreToolUse', 'Bash', 'start --agent codex'], ['PostToolUse', 'Bash', 'end --agent codex']) if $who eq 'codex';
     return (['BeforeTool', 'run_shell_command', 'start --agent gemini'],
             ['AfterTool', 'run_shell_command', 'end --agent gemini']) if $who eq 'gemini';
@@ -362,7 +413,7 @@ sub copilot_file {
     my $entry = sub {
         my ($args) = @_;
         return { type => 'command', bash => "$perl $args --agent copilot 2>/dev/null || true",
-                 powershell => "$perl $args --agent copilot 2>\$null; exit 0", timeoutSec => 5 };
+                 powershell => "& $perl $args --agent copilot 2>\$null; exit 0", timeoutSec => 5 };
     };
     return { version => 1, hooks => { preToolUse => [$entry->('start')], postToolUse => [$entry->('end')] } };
 }
@@ -398,10 +449,16 @@ sub drop_ours {
 
 # merge <agent> <config file> <path to installed eta.pl>; prints what happened, exit 1 if unsafe.
 sub merge {
-    my ($who, $file, $pl) = @_;
+    my ($who, $file, $pl, $perl_bin) = @_;
     my $data = load_config($file);
-    if (!defined $data) { print "Left $file unchanged: it is not valid JSON. Fix it, then run this again.\n"; return 1; }
-    my $perl = qq{perl "$pl"};
+    if (!defined $data) {
+        print "Left $file unchanged: MARS ETA only edits plain JSON, and this file is not valid JSON or has comments.\n";
+        return 1;
+    }
+    # An absolute perl path: on Windows, agents that start hooks from cmd or PowerShell have no perl on PATH.
+    my $perl = qq{"} . ($perl_bin // 'perl') . qq{" "$pl"};
+    # Re-adding from scratch moves hooks from an older MARS version to the current events and matchers.
+    drop_ours($data) unless $who eq 'copilot';
     if ($who eq 'copilot') {
         # MARS owns this file outright, so it is written whole.
         $data = copilot_file($perl);
@@ -432,7 +489,7 @@ sub unmerge {
     return 0 unless -e $file;
     if ($who eq 'copilot') { unlink $file or die "cannot remove $file\n"; return 0; }
     my $data = load_config($file);
-    if (!defined $data) { print "Left $file unchanged: it is not valid JSON.\n"; return 1; }
+    if (!defined $data) { print "Left $file unchanged: it is not valid JSON or has comments.\n"; return 1; }
     drop_ours($data);
     delete $data->{statusLine} if ref $data->{statusLine} eq 'HASH' && ours($data->{statusLine}{command});
     save_config($file, $data, "$who-" . (File::Spec->splitpath($file))[2]);

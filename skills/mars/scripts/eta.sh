@@ -19,7 +19,7 @@ eta_watch() {
   trap 'printf "\033[?25h\n"; exit 0' INT TERM
   printf '\033[?25l'
   while :; do
-    printf '\r\033[K%s' "$(perl "$ETA_PL" line)"
+    printf '\r\033[K%s' "$(perl "$ETA_PL" line < /dev/null)"
     sleep 1
   done
 }
@@ -55,14 +55,15 @@ eta_portable_path() {
 }
 
 eta_on() {
-  local agent=$1 dir="${MARS_ETA_DIR:-$HOME/.mars/eta}" file pl
+  local agent=$1 dir="${MARS_ETA_DIR:-$HOME/.mars/eta}" file pl perl_bin
   file=$(eta_config_file "$agent") || { eta_unsupported "$agent"; return 1; }
   command -v perl >/dev/null || { echo "MARS ETA needs perl, which Git for Windows and macOS include." >&2; return 1; }
   mkdir -p "$dir" || return 1
   # A fixed copy, so hooks keep working when a plugin update moves the skill folder.
   cp "$ETA_PL" "$dir/eta.pl" && cp "$ETA_HERE/eta.sh" "$dir/eta.sh" || return 1
   pl=$(eta_portable_path "$dir/eta.pl")
-  perl "$ETA_PL" merge "$agent" "$file" "$pl" || return 1
+  perl_bin=$(eta_portable_path "$(command -v perl)")
+  perl "$ETA_PL" merge "$agent" "$file" "$pl" "$perl_bin" || return 1
   echo "MARS ETA is on for $(eta_agent_name "$agent") ($file)."
   case "$agent" in
     claude)
