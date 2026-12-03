@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install, update, check, or remove the MARS skill for Claude Code or Codex.
+# Install, update, check, or remove the MARS skills (mars and mars-setup) for Claude Code or Codex.
 #   curl -fsSL https://raw.githubusercontent.com/Eiza-1/mars/main/install.sh | bash
 #   curl -fsSL https://raw.githubusercontent.com/Eiza-1/mars/main/install.sh | bash -s -- --check
 #   curl -fsSL https://raw.githubusercontent.com/Eiza-1/mars/main/install.sh | bash -s -- --update
@@ -14,6 +14,7 @@ BRANCH="main"
 RAW="https://raw.githubusercontent.com/$REPO/$BRANCH"
 TARBALL="https://codeload.github.com/$REPO/tar.gz/refs/heads/$BRANCH"
 SKILL="skills/mars"
+SETUP_SKILL="skills/mars-setup"
 
 die() { echo "MARS: $*" >&2; exit 1; }
 
@@ -27,7 +28,20 @@ latest_version() {
 
 # A git checkout in the install folder is someone's working copy; replacing it would lose their work.
 guard_checkout() {
-  [ ! -e "$DEST/.git" ] || die "$DEST is a git checkout. Update it with 'git pull' instead."
+  for d in "$DEST" "$SETUP_DEST"; do
+    [ ! -e "$d/.git" ] || die "$d is a git checkout. Update it with 'git pull' instead."
+  done
+}
+
+# Build the new copy next to the old one so a failed copy never leaves a half-installed skill.
+place() {
+  staging="$2.new"
+  rm -rf "$staging"
+  mkdir -p "$staging"
+  cp -R "$1/." "$staging/"
+  cp "$src/VERSION" "$src/LICENSE" "$staging/"
+  rm -rf "$2"
+  mv "$staging" "$2"
 }
 
 do_install() {
@@ -42,15 +56,12 @@ do_install() {
   src="$tmp/mars-$BRANCH"
   [ -f "$src/$SKILL/SKILL.md" ] || die "downloaded archive has no SKILL.md."
 
-  # Build the new copy next to the old one so a failed copy never leaves a half-installed skill.
-  staging="$DEST.new"
-  rm -rf "$staging"
-  mkdir -p "$staging"
-  cp -R "$src/$SKILL/." "$staging/"
-  cp "$src/VERSION" "$src/LICENSE" "$staging/"
-  chmod +x "$staging/scripts/"*.sh 2>/dev/null || true
-  rm -rf "$DEST"
-  mv "$staging" "$DEST"
+  place "$src/$SKILL" "$DEST"
+  chmod +x "$DEST/scripts/"*.sh 2>/dev/null || true
+  if [ -f "$src/$SETUP_SKILL/SKILL.md" ]; then
+    place "$src/$SETUP_SKILL" "$SETUP_DEST"
+    echo "mars-setup installed to $SETUP_DEST"
+  fi
 
   after=$(installed_version)
   if [ "$before" = "none" ]; then
@@ -84,6 +95,10 @@ do_uninstall() {
   [ -f "$DEST/SKILL.md" ] || die "$DEST does not look like the MARS skill; leaving it alone."
   rm -rf "$DEST"
   echo "MARS removed from $DEST"
+  if grep -q '^name: mars-setup' "$SETUP_DEST/SKILL.md" 2>/dev/null; then
+    rm -rf "$SETUP_DEST"
+    echo "mars-setup removed from $SETUP_DEST"
+  fi
 }
 
 action="install"
@@ -106,6 +121,7 @@ case "$agent" in
   codex) DEST="$HOME/.agents/skills/mars"; AGENT_NAME="Codex" ;;
   *) die "unknown agent '$agent'. Use claude or codex; for other agents run: npx skills add Eiza-1/mars -g" ;;
 esac
+SETUP_DEST="$(dirname "$DEST")/mars-setup"
 
 case "$action" in
   install) do_install ;;
