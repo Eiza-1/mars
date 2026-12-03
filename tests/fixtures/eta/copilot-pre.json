@@ -1,0 +1,1 @@
+{"sessionId":"c1","timestamp":1764756000000,"cwd":"/proj","toolName":"bash","toolArgs":"{\"command\":\"npm test -- --watch\",\"description\":\"tests\"}"}

@@ -18,7 +18,12 @@ jobs:
           fetch-depth: 0
 
       - name: Shell syntax
-        run: for f in skills/mars/scripts/preflight.sh install.sh docs/install.sh docs/codex.sh; do bash -n "$f"; done
+        run: |
+          for f in skills/mars/scripts/preflight.sh skills/mars/scripts/eta.sh install.sh docs/install.sh docs/codex.sh; do bash -n "$f"; done
+          perl -c skills/mars/scripts/eta.pl
+
+      - name: ETA tests
+        run: bash tests/eta.test.sh
 
       - name: Directory edition is up to date
         run: perl build-directory.pl --check

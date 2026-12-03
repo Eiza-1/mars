@@ -1,0 +1,1 @@
+{"session_id":"abc123","cwd":"/proj","permission_mode":"default","hook_event_name":"PostToolUse","tool_name":"Bash","tool_input":{"command":"npm test -- --watch","description":"Run tests"},"tool_response":{"stdout":"ok","stderr":"","interrupted":false},"tool_use_id":"toolu_01ABC","duration_ms":42000}

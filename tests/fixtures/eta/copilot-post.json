@@ -1,0 +1,1 @@
+{"sessionId":"c1","timestamp":1764756042000,"cwd":"/proj","toolName":"bash","toolArgs":{"command":"npm test -- --watch"},"toolResult":{"resultType":"success","textResultForLlm":"ok"}}

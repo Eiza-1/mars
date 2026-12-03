@@ -1,0 +1,1 @@
+{"conversation_id":"cv1","generation_id":"gn1","model":"m","hook_event_name":"beforeShellExecution","cursor_version":"2.0","workspace_roots":["/proj"],"command":"npm test -- --watch","cwd":"/proj","sandbox":false}
