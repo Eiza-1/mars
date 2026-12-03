@@ -113,6 +113,80 @@ test_unwritable_dir_is_silent() {
   eq "$code" "0"
 }
 
+# ---------- Task 3: drawing ----------
+
+# line NOW: render with fixed clock, no colour, UTF-8 glyphs.
+line() { MARS_ETA_NOW=$1 NO_COLOR=1 LANG=C.UTF-8 LC_ALL= LC_CTYPE= run line; }
+running_at() { printf '\t%s\t%s\t%s\n' "$1" "$2" "$3" >> "$MARS_ETA_DIR/running"; }
+
+test_line_running_with_history() {
+  fresh
+  printf 'npm test\t60 70 80\n' > "$MARS_ETA_DIR/history"
+  running_at "npm test" "npm test" 958
+  eq "$(line 1000)" "◐ mars  npm test  ·······◉─────  0:42 / ~1:10  landing in ~28s"
+}
+
+test_line_past_estimate() {
+  fresh
+  printf 'npm run build\t80\n' > "$MARS_ETA_DIR/history"
+  running_at "npm run build" "npm run build" 911
+  eq "$(line 1002)" "◑ mars  npm run build  ············◉  1:31 / ~1:20  +11s past estimate"
+}
+
+test_line_first_run() {
+  fresh
+  running_at "cargo build" "cargo build" 994
+  eq "$(line 1003)" "◒ mars  cargo build  ◉  0:09  first run, timing it"
+}
+
+test_line_idle_with_turn() {
+  fresh
+  printf '100\t14\t292\n' > "$MARS_ETA_DIR/turn"
+  eq "$(line 1000)" "● mars  idle  last turn 3m12s, 14 steps"
+}
+
+test_line_idle_empty() {
+  fresh
+  eq "$(line 1000)" "● mars  idle"
+}
+
+test_line_ignores_stale() {
+  fresh
+  running_at "npm test" "npm test" $((100000 - 6 * 3600 - 1))
+  eq "$(line 100000)" "● mars  idle"
+}
+
+test_line_ascii() {
+  fresh
+  printf 'npm test\t60 70 80\n' > "$MARS_ETA_DIR/history"
+  running_at "npm test" "npm test" 958
+  eq "$(MARS_ETA_ASCII=1 line 1000)" "o mars  npm test  .......o-----  0:42 / ~1:10  landing in ~28s"
+}
+
+test_line_is_one_line() {
+  fresh
+  printf 'npm test\t60\n' > "$MARS_ETA_DIR/history"
+  running_at "npm test" "npm test" 990
+  eq "$(line 1000 | wc -l | tr -d ' ')" "1"
+  rm -f "$MARS_ETA_DIR/running"
+  eq "$(line 1000 | wc -l | tr -d ' ')" "1"
+}
+
+test_line_fits_80_columns() {
+  fresh
+  printf 'npm run build:production\t80\n' > "$MARS_ETA_DIR/history"
+  running_at "npm run build:production" "npm run build:production" 855
+  out=$(line 1000)
+  [ "${#out}" -le 80 ] || fail "line is ${#out} columns: [$out]"
+  case "$out" in *"+1:05 past estimate") ;; *) fail "tail cut: [$out]" ;; esac
+}
+
+test_line_colour_by_default() {
+  fresh
+  out=$(MARS_ETA_NOW=1000 LANG=C.UTF-8 run line)
+  case "$out" in *$'\033[38;5;166m'*) ;; *) fail "no rust colour code in [$out]" ;; esac
+}
+
 # ---------- runner ----------
 
 for current in $(declare -F | awk '{print $3}' | grep '^test_'); do

@@ -12,6 +12,7 @@
 #   perl eta.pl extract <agent>       payload on stdin -> "id<TAB>command" for shell tools
 #   perl eta.pl key <command>         command key used to group runs
 #   perl eta.pl display <command>     one-line display text, at most 24 characters
+#   perl eta.pl line                  the one-line progress display (status line, side window)
 # Agents: claude codex gemini copilot cursor. Data: $MARS_ETA_DIR, default ~/.mars/eta.
 use strict;
 use warnings;
@@ -54,7 +55,8 @@ if ($sub eq 'key' || $sub eq 'display') {
     print(($sub eq 'key' ? key_of($text) : display_of($text)), "\n");
     exit 0;
 }
-print STDERR "Usage: eta.pl start|end|turn-start|turn-end [--agent <a>] | extract <a> | key <cmd> | display <cmd>\n";
+if ($sub eq 'line') { print line(), "\n"; exit 0; }
+print STDERR "Usage: eta.pl start|end|turn-start|turn-end [--agent <a>] | extract <a> | key <cmd> | display <cmd> | line\n";
 exit 2;
 
 # ---------- data ----------
@@ -221,4 +223,73 @@ sub turn_end {
     my ($start, $steps, $end) = split /\t/, $turn, -1;
     return if defined $end && $end ne '';
     write_lines('turn', join("\t", $start, $steps || 0, now()));
+}
+
+# ---------- display ----------
+
+sub clock { my ($t) = @_; return sprintf '%d:%02d', int($t / 60), $t % 60; }
+sub span { my ($t) = @_; return $t < 60 ? "${t}s" : sprintf('%dm%02ds', int($t / 60), $t % 60); }
+sub short { my ($t) = @_; return $t < 60 ? "${t}s" : clock($t); }
+
+sub ascii_only {
+    return 1 if ($ENV{MARS_ETA_ASCII} // '') eq '1';
+    my $loc = $ENV{LC_ALL} || $ENV{LC_CTYPE} || $ENV{LANG} || '';
+    return $loc !~ /utf-?8/i;
+}
+
+sub median {
+    my @d = sort { $a <=> $b } @_;
+    return $d[int((@d - 1) / 2)];
+}
+
+sub line {
+    my $stale = 6 * 3600;    # a command "running" this long was killed before its end hook fired
+    my $cells = 13;
+    my $ascii = ascii_only();
+    my $color = !defined $ENV{NO_COLOR};
+    my %g = $ascii
+        ? (spin => [qw(o o o o)], idle => '*', rover => 'o', behind => '.', ahead => '-')
+        : (spin => ["\x{25D0}", "\x{25D3}", "\x{25D1}", "\x{25D2}"], idle => "\x{25CF}", rover => "\x{25C9}",
+           behind => "\x{00B7}", ahead => "\x{2500}");
+    my ($rust, $dim, $off) = $color ? ("\e[38;5;166m", "\e[2m", "\e[0m") : ('', '', '');
+    my $now = now();
+
+    my @running = grep { my @f = split /\t/, $_, -1; @f >= 4 && $now - $f[3] <= $stale } read_lines('running');
+    if (!@running) {
+        my $out = "$rust$g{idle} mars$off  idle";
+        my ($turn) = read_lines('turn');
+        if (defined $turn) {
+            my ($start, $steps, $end) = split /\t/, $turn, -1;
+            if (defined $end && $end ne '') {
+                $out .= sprintf '  last turn %s, %d step%s', span($end - $start), $steps, $steps == 1 ? '' : 's';
+            }
+        }
+        return $out;
+    }
+
+    my ($latest) = sort { (split /\t/, $b)[3] <=> (split /\t/, $a)[3] } @running;
+    my (undef, $key, $display, $started) = split /\t/, $latest, -1;
+    my $elapsed = $now - $started;
+    $elapsed = 0 if $elapsed < 0;
+    my $head = $rust . $g{spin}[$now % 4] . " mars$off  $display  ";
+
+    my ($hist) = map { (split /\t/, $_, 2)[1] } grep { (split /\t/)[0] eq $key } read_lines('history');
+    my @d = grep { /^\d+$/ } split ' ', $hist // '';
+    return "$head$rust$g{rover}$off  " . clock($elapsed) . '  first run, timing it' unless @d;
+
+    my $eta = median(@d) || 1;
+    my $pos = int($elapsed * ($cells - 1) / $eta);
+    $pos = $cells - 1 if $pos > $cells - 1;
+    my $track = $dim . ($g{behind} x $pos) . $off . $rust . $g{rover} . $off . $dim . ($g{ahead} x ($cells - 1 - $pos)) . $off;
+    my $tail = $elapsed <= $eta
+        ? 'landing in ~' . short($eta - $elapsed)
+        : '+' . short($elapsed - $eta) . ' past estimate';
+    my $times = clock($elapsed) . ' / ~' . clock($eta);
+    # Keep the line within 80 columns by shortening the command text, never the numbers.
+    my $over = length("x mars  $display  ") + $cells + length("  $times  $tail") - 80;
+    if ($over > 0) {
+        $display = substr($display, 0, length($display) - $over);
+        $head = $rust . $g{spin}[$now % 4] . " mars$off  $display  ";
+    }
+    return "$head$track  $times  $tail";
 }
