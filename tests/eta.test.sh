@@ -40,8 +40,21 @@ test_key_rules() {
 }
 
 test_display_flattens() {
-  eq "$(eta_display $'echo "a\tb"\necho c')" 'echo "a b" echo c'
+  eq "$(eta_display $'echo "a\tb"\necho c')" 'echo "a b"'
   eq "$(eta_display 'npm run build:production -- --verbose --stats')" "npm run build:production"
+}
+
+test_display_shows_the_command_only() {
+  eq "$(eta_display $'git commit -q -F - <<\'EOF\'\nFix the login redirect\nEOF')" "git commit -q -F -"
+  eq "$(eta_display 'npm test 2>&1 | tail -n 30')" "npm test"
+  eq "$(eta_display 'cd app && FOO=1 npm run build')" "npm run build"
+  eq "$(eta_display 'npm test; echo done')" "npm test"
+}
+
+test_display_cuts_at_a_word() {
+  eq "$(eta_display 'pytest tests/integration/test_payments.py -q')" "pytest"
+  eq "$(eta_display 'docker compose up --build --detach')" "docker compose up"
+  eq "$(eta_display './node_modules/.bin/some-very-long-tool-name')" "./node_modules/.bin/some"
 }
 
 test_each_agent_records_history() {
@@ -137,7 +150,9 @@ test_line_past_estimate() {
 test_line_first_run() {
   fresh
   running_at "cargo build" "cargo build" 994
-  eq "$(line 1003)" "◒ mars  cargo build  ◉  0:09  first run, timing it"
+  eq "$(line 1003)" "◒ mars  cargo build  ─────────◉───  0:09  first run, timing it"
+  eq "$(line 1006)" "◑ mars  cargo build  ────────────◉  0:12  first run, timing it"
+  eq "$(line 1010)" "◑ mars  cargo build  ────────◉────  0:16  first run, timing it"
 }
 
 test_line_idle_with_turn() {

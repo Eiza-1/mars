@@ -182,7 +182,28 @@ sub key_of {
     return join ' ', @out;
 }
 
-sub display_of { return substr(($_[0] =~ s/[\t\r\n]/ /gr), 0, 24); }
+# The first command only, without heredoc bodies, pipes, redirections or setup, cut at a word.
+sub display_of {
+    my ($first) = grep { /\S/ } split /\r?\n/, $_[0];
+    $first = ($first // '') =~ s/\t/ /gr =~ s/\s*\d*<<.*//r;
+    my @parts = split /\s*(?:&&|\|\||[|;])\s*/, $first;
+    shift @parts while @parts > 1 && $parts[0] =~ /^\s*cd(?:\s|$)/;
+    my @words;
+    my $skip = 0;
+    for my $w (split ' ', $parts[0] // '') {
+        if ($skip) { $skip = 0; next; }
+        next if !@words && $w =~ /^[A-Za-z_][A-Za-z0-9_]*=/;
+        if ($w =~ /^[0-9&]*[<>]/) { $skip = $w =~ /^[0-9&]*[<>]+&?$/; next; }
+        push @words, $w;
+    }
+    my $out = '';
+    for my $w (@words) {
+        my $next = $out eq '' ? $w : "$out $w";
+        last if length $next > 24;
+        $out = $next;
+    }
+    return $out eq '' ? substr($words[0] // '', 0, 24) : $out;
+}
 
 # ---------- hooks ----------
 
@@ -326,7 +347,13 @@ sub line {
 
     my ($hist) = map { (split /\t/, $_, 2)[1] } grep { (split /\t/)[0] eq $key } read_lines('history');
     my @d = grep { /^\d+$/ } split ' ', $hist // '';
-    return "$head$rust$g{rover}$off  " . clock($elapsed) . '  first run, timing it' unless @d;
+    if (!@d) {
+        # No estimate yet: the rover sweeps back and forth so the line still shows it is working.
+        my $pos = $elapsed % (2 * ($cells - 1));
+        $pos = 2 * ($cells - 1) - $pos if $pos > $cells - 1;
+        my $sweep = $dim . ($g{ahead} x $pos) . $off . $rust . $g{rover} . $off . $dim . ($g{ahead} x ($cells - 1 - $pos)) . $off;
+        return "$head$sweep  " . clock($elapsed) . '  first run, timing it';
+    }
 
     my $eta = median(@d) || 1;
     my $pos = int($elapsed * ($cells - 1) / $eta);
