@@ -71,6 +71,7 @@ my ($version) = source('VERSION') =~ /(\S+)/;
 my %out = (
     'directory/skills/mars/SKILL.md' => $skill,
     'directory/skills/mars/references/git-recovery.md' => source('skills/mars/references/git-recovery.md'),
+    'directory/skills/mars/references/repo-polish.md' => source('skills/mars/references/repo-polish.md'),
     'directory/LICENSE' => source('LICENSE'),
     'directory/.claude-plugin/plugin.json' => <<"JSON",
 {
