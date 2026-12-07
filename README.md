@@ -1,30 +1,49 @@
-# MARS
+<p align="center">
+  <img src="docs/banner.svg" alt="MARS wordmark beside a rust-colored planet" width="100%">
+</p>
 
-<img src="docs/banner.svg" alt="MARS wordmark beside a rust-colored planet" width="100%">
+<h3 align="center">Your coding agent's work, ready for a client to read.</h3>
+<p align="center">Small diffs, verified changes, and no secrets, private files, or AI signatures in your repo.</p>
 
-An Agent Skill that holds coding agents to small diffs and verified work, and keeps secrets, private files, risky agent configs, and AI signatures out of your repo.
+<p align="center">
+  <a href="#install"><b>Install</b></a> · <a href="#use">Use</a> · <a href="#how-it-works">How it works</a> · <a href="https://eiza-1.github.io/mars/">Website</a> · <a href="#help">Help</a>
+</p>
 
-MARS works with Claude Code, Codex, Cursor, and other agents that read skills. It is for developers whose repos are read by other people, such as clients, reviewers, or open-source users, and who want an agent's work to read like their own. This repository holds the rules, the scanner, the installers, and the website.
+<p align="center">
+  <a href="https://github.com/Eiza-1/mars/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Eiza-1/mars?color=B5532A"></a>
+  <a href="https://github.com/Eiza-1/mars/actions/workflows/check.yml"><img alt="Checks" src="https://github.com/Eiza-1/mars/actions/workflows/check.yml/badge.svg?branch=main"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/Eiza-1/mars?color=555"></a>
+</p>
 
-- Plans before non-trivial edits and changes only the lines the task needs
-- Scans staged files, whole branches before a pull request, and agent configs such as MCP servers, hooks, and permissions; secret values are never printed
-- Commits in your repo's style under your name, with no AI co-author lines
-- Undoes safely: `git revert` on shared branches, and a backup branch before any history rewrite
-- Checks the pipeline and the live URL after a push
-- Optional commit hook, and a `mars-setup` skill to fit the checks to an existing repo
+**Free, open source, and nothing leaves your machine.** MARS is an Agent Skill for Claude Code, Codex, Cursor, and other coding agents. It is for developers whose repos are read by other people, such as clients, reviewers, or open-source users, and who want an agent's work to read like their own. This repository holds the rules, the scanner, the installers, and the website.
 
-[Website and live demo](https://eiza-1.github.io/mars/) | [Read the rules](skills/mars/SKILL.md)
+<p align="center">
+  <img src="docs/demo.svg" alt="Terminal session: MARS installs its commit hook, stops a commit that includes .env and design-tool state, then stops a commit message with an AI co-author line, and lets the clean commit through" width="100%">
+</p>
+<p align="center"><sub>A real run: MARS stops a key, tool state, and an AI co-author line before they reach the repo.</sub></p>
+
+- **Plans first** for non-trivial edits, then changes only the lines the task needs
+- **Catches leaks before they ship:** staged files, whole branches before a pull request, and agent configs such as MCP servers, hooks, and permissions; secret values are never printed
+- **Commits under your name** in your repo's style, with no AI co-author lines
+- **Undoes safely:** `git revert` on shared branches, and a backup branch before any history rewrite
+- **Checks the result** after a push: the pipeline and the live URL
+- **Shows real timings** for long commands in your status bar, with no tokens used
+
+**Works with** Claude Code · Codex · Cursor · GitHub Copilot · Gemini CLI · Windsurf · and other agents that read skills.
 
 ## Install
 
-Pick one method. Installing MARS twice in the same agent loads its rules twice.
-
-**Claude Code plugin**, typed inside Claude Code:
+In Claude Code, type:
 
 ```text
 /plugin marketplace add Eiza-1/mars
 /plugin install mars@mars
 ```
+
+Start a new session, then type `/mars` for the menu. Install MARS once per agent; two installs load its rules twice.
+
+<details>
+<summary>Other ways to install: script, Codex, Cursor, Copilot, Gemini CLI, and more</summary>
 
 **Claude Code without the plugin system** on macOS, Linux, or Windows (Git Bash):
 
@@ -58,6 +77,8 @@ npx skills add Eiza-1/mars -g -a <agent>     # for example -a cursor, -a github-
 
 Start a new session afterwards. The short links only fetch [install.sh](install.sh) and [install.ps1](install.ps1), which you can read first.
 
+</details>
+
 ## Use
 
 Not sure where to start? Type `/mars` in Claude Code, or "mars help" in other agents, for a menu. Otherwise say what you need. Nothing is pushed, published, or rewritten unless you ask.
@@ -75,7 +96,7 @@ Not sure where to start? Type `/mars` in Claude Code, or "mars help" in other ag
 |  | "I committed a secret" | `/mars leak` | Key rotation first, then history cleanup |
 |  | "remove AI attribution" | `/mars credits` | AI co-author lines listed, then removed if you agree |
 |  | "check this branch before the PR" | Ask the agent | Changed files and messages checked, plus debug leftovers |
-| **Present** | "polish this repo" | `/mars polish` | A clearer README, description, and topics |
+| **Present** | "polish this repo" | `/mars polish` | A README that shows the product on the first screen, plus community files and About fields |
 |  | "make the repo private" | `/mars private` | A hosting warning before anything changes |
 | **Watch** | "show progress and ETA" | `/mars eta` | A live line with real timings, no tokens used |
 
@@ -176,30 +197,10 @@ npx skills remove mars -g -a <agent>
 | Codex | `~/.agents/skills/mars` |
 | Claude Code plugin | Managed by Claude Code |
 
-## Working on MARS
+## Help
 
-The rules are Markdown and the scripts are POSIX bash and perl, so there is no build step except for the directory edition.
+[Website and live demo](https://eiza-1.github.io/mars/) · [The rules](skills/mars/SKILL.md) · [Report a bug](https://github.com/Eiza-1/mars/issues) · [Contribute](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-| Folder | What it holds |
-| --- | --- |
-| `skills/mars/` | The skill: rules, scanner, and recovery reference |
-| `skills/mars-setup/` | The setup skill, installed alongside `mars` |
-| `directory/` | MARS Conduct, the text-only edition for Anthropic's plugin directory, generated by `build-directory.pl`; do not edit it by hand |
-| `docs/` | The website on GitHub Pages, including the short-link installers |
-| `install.sh`, `install.ps1` | The script installers |
-| `.claude-plugin/` | Plugin and marketplace manifests |
+[MIT license](LICENSE) · [Privacy](https://eiza-1.github.io/mars/privacy.html)
 
-Before opening a pull request, run these from the repo root. GitHub Actions runs the same checks on every push and pull request.
-
-```bash
-for f in skills/mars/scripts/preflight.sh install.sh; do bash -n "$f"; done
-perl build-directory.pl --check
-bash skills/mars/scripts/preflight.sh --all
-bash skills/mars/scripts/preflight.sh --pr
-```
-
-Keep `VERSION`, `.claude-plugin/plugin.json`, and `.claude-plugin/marketplace.json` on the same version, and run `perl build-directory.pl` after changing `SKILL.md`, `git-recovery.md`, `VERSION`, or `LICENSE`.
-
-## License
-
-[MIT](LICENSE)
+<sub>For AI tools and automated readers: the rules are in [skills/mars/SKILL.md](skills/mars/SKILL.md), and the setup steps in [skills/mars-setup/SKILL.md](skills/mars-setup/SKILL.md).</sub>

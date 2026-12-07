@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="590" viewBox="0 0 880 590" role="img" aria-labelledby="t d">
+<title id="t">MARS stops a commit that would publish a key, tool state, and an AI co-author line</title>
+<desc id="d">$ bash ~/.claude/skills/mars/scripts/preflight.sh --install-hook
+MARS: hooks installed in .git/hooks. Files and messages are checked on every commit; git commit
+--no-verify skips that once.
+$ git add .
+$ git commit -m &quot;Add landing page&quot;
+MARS preflight: checking 3 staged files
+  [private-path] .env
+  [private-path] .impeccable/state.json
+  [content] .env:1
+MARS: review the items above. Keep private ones out (.gitignore + git rm --cached).
+$ git rm --cached -q .env .impeccable/state.json
+$ printf &#x27;.env\n.impeccable/\n&#x27; &gt; .gitignore &amp;&amp; git add .gitignore
+$ git commit -m &quot;Add landing page&quot; -m &quot;Co-Authored-By: Claude &lt;noreply@anthropic.com&gt;&quot;
+MARS preflight: checking 2 staged files
+MARS: nothing flagged.
+  [attribution] line 3
+MARS: commit stopped by its message. Your text is saved in ~/client-site/.git/COMMIT_EDITMSG
+$ git commit -m &quot;Add landing page&quot;
+MARS preflight: checking 2 staged files
+MARS: nothing flagged.
+[main (root-commit) c8ee5e9] Add landing page
+ 2 files changed, 3 insertions(+)
+ create mode 100644 .gitignore
+ create mode 100644 index.html</desc>
+<style>text{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;font-size:13px;white-space:pre}.l{opacity:0}@keyframes s0{0%,2.307%{opacity:0}2.311%,97%{opacity:1}100%{opacity:0}}.l0{animation:s0 26.01s linear infinite}@keyframes c0{0%,2.307%{transform:translateX(0)}10.652%,100%{transform:translateX(483.6px)}}.c0{animation:c0 26.01s steps(62) infinite}@keyframes s1{0%,11.998%{opacity:0}12.002%,97%{opacity:1}100%{opacity:0}}.l1{animation:s1 26.01s linear infinite}@keyframes s2{0%,12.459%{opacity:0}12.463%,97%{opacity:1}100%{opacity:0}}.l2{animation:s2 26.01s linear infinite}@keyframes s3{0%,16.381%{opacity:0}16.385%,97%{opacity:1}100%{opacity:0}}.l3{animation:s3 26.01s linear infinite}@keyframes c3{0%,16.381%{transform:translateX(0)}17.593%,100%{transform:translateX(70.2px)}}.c3{animation:c3 26.01s steps(9) infinite}@keyframes s4{0%,22.400%{opacity:0}22.403%,97%{opacity:1}100%{opacity:0}}.l4{animation:s4 26.01s linear infinite}@keyframes c4{0%,22.400%{transform:translateX(0)}26.706%,100%{transform:translateX(249.6px)}}.c4{animation:c4 26.01s steps(32) infinite}@keyframes s5{0%,28.052%{opacity:0}28.056%,97%{opacity:1}100%{opacity:0}}.l5{animation:s5 26.01s linear infinite}@keyframes s6{0%,28.514%{opacity:0}28.518%,97%{opacity:1}100%{opacity:0}}.l6{animation:s6 26.01s linear infinite}@keyframes s7{0%,28.975%{opacity:0}28.979%,97%{opacity:1}100%{opacity:0}}.l7{animation:s7 26.01s linear infinite}@keyframes s8{0%,29.437%{opacity:0}29.440%,97%{opacity:1}100%{opacity:0}}.l8{animation:s8 26.01s linear infinite}@keyframes s9{0%,29.898%{opacity:0}29.902%,97%{opacity:1}100%{opacity:0}}.l9{animation:s9 26.01s linear infinite}@keyframes s10{0%,33.820%{opacity:0}33.824%,97%{opacity:1}100%{opacity:0}}.l10{animation:s10 26.01s linear infinite}@keyframes c10{0%,33.820%{transform:translateX(0)}40.012%,100%{transform:translateX(358.8px)}}.c10{animation:c10 26.01s steps(46) infinite}@keyframes s11{0%,44.818%{opacity:0}44.822%,97%{opacity:1}100%{opacity:0}}.l11{animation:s11 26.01s linear infinite}@keyframes c11{0%,44.818%{transform:translateX(0)}53.432%,100%{transform:translateX(499.2px)}}.c11{animation:c11 26.01s steps(64) infinite}@keyframes s12{0%,58.239%{opacity:0}58.243%,97%{opacity:1}100%{opacity:0}}.l12{animation:s12 26.01s linear infinite}@keyframes c12{0%,58.239%{transform:translateX(0)}69.544%,100%{transform:translateX(655.2px)}}.c12{animation:c12 26.01s steps(84) infinite}@keyframes s13{0%,70.890%{opacity:0}70.894%,97%{opacity:1}100%{opacity:0}}.l13{animation:s13 26.01s linear infinite}@keyframes s14{0%,71.352%{opacity:0}71.356%,97%{opacity:1}100%{opacity:0}}.l14{animation:s14 26.01s linear infinite}@keyframes s15{0%,71.813%{opacity:0}71.817%,97%{opacity:1}100%{opacity:0}}.l15{animation:s15 26.01s linear infinite}@keyframes s16{0%,72.275%{opacity:0}72.278%,97%{opacity:1}100%{opacity:0}}.l16{animation:s16 26.01s linear infinite}@keyframes s17{0%,76.197%{opacity:0}76.201%,97%{opacity:1}100%{opacity:0}}.l17{animation:s17 26.01s linear infinite}@keyframes c17{0%,76.197%{transform:translateX(0)}80.504%,100%{transform:translateX(249.6px)}}.c17{animation:c17 26.01s steps(32) infinite}@keyframes s18{0%,81.850%{opacity:0}81.853%,97%{opacity:1}100%{opacity:0}}.l18{animation:s18 26.01s linear infinite}@keyframes s19{0%,82.311%{opacity:0}82.315%,97%{opacity:1}100%{opacity:0}}.l19{animation:s19 26.01s linear infinite}@keyframes s20{0%,82.773%{opacity:0}82.776%,97%{opacity:1}100%{opacity:0}}.l20{animation:s20 26.01s linear infinite}@keyframes s21{0%,83.234%{opacity:0}83.238%,97%{opacity:1}100%{opacity:0}}.l21{animation:s21 26.01s linear infinite}@keyframes s22{0%,83.695%{opacity:0}83.699%,97%{opacity:1}100%{opacity:0}}.l22{animation:s22 26.01s linear infinite}@keyframes s23{0%,84.157%{opacity:0}84.161%,97%{opacity:1}100%{opacity:0}}.l23{animation:s23 26.01s linear infinite}@media (prefers-reduced-motion:reduce){.l{opacity:1!important;animation:none!important}.cv{display:none}}</style>
+<rect width="880" height="590" rx="16" fill="#121212"/>
+<line x1="0" y1="40" x2="880" y2="40" stroke="#262626"/>
+<circle cx="26" cy="20" r="6" fill="#B5532A"/><circle cx="28.4" cy="17.6" r="1.3" fill="#D9773A"/>
+<text x="42" y="24.5" fill="#BDBDBD" font-weight="600">mars preflight</text>
+<text x="860" y="24.5" fill="#9A9A9A" text-anchor="end">~/client-site</text>
+<text class="l l0" x="22" y="62" textLength="499.2" lengthAdjust="spacingAndGlyphs"><tspan fill="#8A8A8A">$</tspan> <tspan fill="#E6E6E6" font-weight="600">bash ~/.claude/skills/mars/scripts/preflight.sh --install-hook</tspan></text>
+<rect class="cv c0" x="37.6" y="49" width="487.6" height="21" fill="#121212"/>
+<text class="l l1" x="22" y="83" textLength="741.0" lengthAdjust="spacingAndGlyphs"><tspan fill="#E6E6E6">MARS: hooks installed in .git/hooks. Files and messages are checked on every commit; git commit</tspan></text>
+<text class="l l2" x="22" y="104" textLength="218.4" lengthAdjust="spacingAndGlyphs"><tspan fill="#E6E6E6">--no-verify skips that once.</tspan></text>
+<text class="l l3" x="22" y="125" textLength="85.8" lengthAdjust="spacingAndGlyphs"><tspan fill="#8A8A8A">$</tspan> <tspan fill="#E6E6E6" font-weight="600">git add .</tspan></text>
+<rect class="cv c3" x="37.6" y="112" width="74.2" height="21" fill="#121212"/>
+<text class="l l4" x="22" y="146" textLength="265.2" lengthAdjust="spacingAndGlyphs"><tspan fill="#8A8A8A">$</tspan> <tspan fill="#E6E6E6" font-weight="600">git commit -m &quot;Add landing page&quot;</tspan></text>
+<rect class="cv c4" x="37.6" y="133" width="253.6" height="21" fill="#121212"/>
+<text class="l l5" x="22" y="167" textLength="304.2" lengthAdjust="spacingAndGlyphs"><tspan fill="#E6E6E6">MARS preflight: checking 3 staged files</tspan></text>
+<text class="l l6" x="22" y="188" textLength="163.8" lengthAdjust="spacingAndGlyphs">  <tspan fill="#E08A5A">[private-path]</tspan><tspan fill="#E6E6E6"> .env</tspan></text>
+<text class="l l7" x="22" y="209" textLength="304.2" lengthAdjust="spacingAndGlyphs">  <tspan fill="#E08A5A">[private-path]</tspan><tspan fill="#E6E6E6"> .impeccable/state.json</tspan></text>
+<text class="l l8" x="22" y="230" textLength="140.4" lengthAdjust="spacingAndGlyphs">  <tspan fill="#E08A5A">[content]</tspan><tspan fill="#E6E6E6"> .env:1</tspan></text>
+<text class="l l9" x="22" y="251" textLength="647.4" lengthAdjust="spacingAndGlyphs"><tspan fill="#E6E6E6">MARS: review the items above. Keep private ones out (.gitignore + git rm --cached).</tspan></text>
+<text class="l l10" x="22" y="272" textLength="374.4" lengthAdjust="spacingAndGlyphs"><tspan fill="#8A8A8A">$</tspan> <tspan fill="#E6E6E6" font-weight="600">git rm --cached -q .env .impeccable/state.json</tspan></text>
+<rect class="cv c10" x="37.6" y="259" width="362.8" height="21" fill="#121212"/>
+<text class="l l11" x="22" y="293" textLength="514.8" lengthAdjust="spacingAndGlyphs"><tspan fill="#8A8A8A">$</tspan> <tspan fill="#E6E6E6" font-weight="600">printf &#x27;.env\n.impeccable/\n&#x27; &gt; .gitignore &amp;&amp; git add .gitignore</tspan></text>
+<rect class="cv c11" x="37.6" y="280" width="503.2" height="21" fill="#121212"/>
+<text class="l l12" x="22" y="314" textLength="670.8" lengthAdjust="spacingAndGlyphs"><tspan fill="#8A8A8A">$</tspan> <tspan fill="#E6E6E6" font-weight="600">git commit -m &quot;Add landing page&quot; -m &quot;Co-Authored-By: Claude &lt;noreply@anthropic.com&gt;&quot;</tspan></text>
+<rect class="cv c12" x="37.6" y="301" width="659.2" height="21" fill="#121212"/>
+<text class="l l13" x="22" y="335" textLength="304.2" lengthAdjust="spacingAndGlyphs"><tspan fill="#E6E6E6">MARS preflight: checking 2 staged files</tspan></text>
+<text class="l l14" x="22" y="356" textLength="171.6" lengthAdjust="spacingAndGlyphs"><tspan fill="#7FC48F">MARS: nothing flagged.</tspan></text>
+<text class="l l15" x="22" y="377" textLength="171.6" lengthAdjust="spacingAndGlyphs">  <tspan fill="#E08A5A">[attribution]</tspan><tspan fill="#E6E6E6"> line 3</tspan></text>
+<text class="l l16" x="22" y="398" textLength="717.6" lengthAdjust="spacingAndGlyphs"><tspan fill="#E6E6E6">MARS: commit stopped by its message. Your text is saved in ~/client-site/.git/COMMIT_EDITMSG</tspan></text>
+<text class="l l17" x="22" y="419" textLength="265.2" lengthAdjust="spacingAndGlyphs"><tspan fill="#8A8A8A">$</tspan> <tspan fill="#E6E6E6" font-weight="600">git commit -m &quot;Add landing page&quot;</tspan></text>
+<rect class="cv c17" x="37.6" y="406" width="253.6" height="21" fill="#121212"/>
+<text class="l l18" x="22" y="440" textLength="304.2" lengthAdjust="spacingAndGlyphs"><tspan fill="#E6E6E6">MARS preflight: checking 2 staged files</tspan></text>
+<text class="l l19" x="22" y="461" textLength="171.6" lengthAdjust="spacingAndGlyphs"><tspan fill="#7FC48F">MARS: nothing flagged.</tspan></text>
+<text class="l l20" x="22" y="482" textLength="351.0" lengthAdjust="spacingAndGlyphs"><tspan fill="#8A8A8A">[main (root-commit) c8ee5e9] Add landing page</tspan></text>
+<text class="l l21" x="22" y="503" textLength="257.4" lengthAdjust="spacingAndGlyphs"><tspan fill="#8A8A8A"> 2 files changed, 3 insertions(+)</tspan></text>
+<text class="l l22" x="22" y="524" textLength="234.0" lengthAdjust="spacingAndGlyphs"><tspan fill="#8A8A8A"> create mode 100644 .gitignore</tspan></text>
+<text class="l l23" x="22" y="545" textLength="234.0" lengthAdjust="spacingAndGlyphs"><tspan fill="#8A8A8A"> create mode 100644 index.html</tspan></text>
+</svg>
