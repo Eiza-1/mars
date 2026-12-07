@@ -97,12 +97,13 @@ code, pre { font-family: "JetBrains Mono", ui-monospace, monospace; }
 
 /* Hero */
 .hero { position: relative; padding-bottom: 32px; display: flex; flex-direction: column; }
+/* Below 1100px the hero is not tall enough to clear the word, so it takes its own row above the content */
 .ghost-word {
-  position: absolute; left: 50%; top: 0; transform: translateX(-50%);
-  width: min(1000px, 100%); height: auto; overflow: visible; user-select: none; pointer-events: none; z-index: 0;
+  width: 100%; height: auto; overflow: visible; user-select: none; pointer-events: none; z-index: 0;
 }
-.hero-grid { position: relative; z-index: 2; display: grid; gap: 28px; align-items: end; padding-top: 56px; }
+.hero-grid { position: relative; z-index: 2; display: grid; gap: 28px; align-items: end; padding-top: 8px; }
 @media (min-width: 1100px) {
+  .ghost-word { position: absolute; left: 50%; top: 0; transform: translateX(-50%); width: min(1000px, 100%); }
   .hero { min-height: 800px; justify-content: flex-end; }
   .hero-grid { position: static; grid-template-columns: 1.15fr 1fr 1.25fr; padding-top: 0; }
 }
