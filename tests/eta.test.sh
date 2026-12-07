@@ -117,6 +117,7 @@ test_unwritable_dir_is_silent() {
 
 # line NOW: render with fixed clock, no colour, UTF-8 glyphs.
 line() { MARS_ETA_NOW=$1 NO_COLOR=1 LANG=C.UTF-8 LC_ALL= LC_CTYPE= run line < /dev/null; }
+idle_line() { MARS_ETA_NOW=$1 NO_COLOR=1 LANG=C.UTF-8 LC_ALL= LC_CTYPE= run line --idle < /dev/null; }
 running_at() { printf '\t%s\t%s\t%s\n' "$1" "$2" "$3" >> "$MARS_ETA_DIR/running"; }
 
 test_line_running_with_history() {
@@ -142,18 +143,27 @@ test_line_first_run() {
 test_line_idle_with_turn() {
   fresh
   printf '\t100\t14\t292\n' > "$MARS_ETA_DIR/turn"
-  eq "$(line 1000)" "● mars  idle  last turn 3m12s, 14 steps"
+  eq "$(idle_line 1000)" "● mars  idle  last turn 3m12s, 14 steps"
 }
 
 test_line_idle_empty() {
   fresh
-  eq "$(line 1000)" "● mars  idle"
+  eq "$(idle_line 1000)" "● mars  idle"
 }
 
 test_line_ignores_stale() {
   fresh
   running_at "npm test" "npm test" $((100000 - 6 * 3600 - 1))
-  eq "$(line 100000)" "● mars  idle"
+  eq "$(idle_line 100000)" "● mars  idle"
+  eq "$(line 100000)" ""
+}
+
+test_status_line_blank_when_idle() {
+  fresh
+  printf '\t100\t14\t292\n' > "$MARS_ETA_DIR/turn"
+  eq "$(line 1000)" ""
+  running_at "npm test" "npm test" 995
+  case "$(line 1000)" in *"npm test"*) ;; *) fail "no line while busy" ;; esac
 }
 
 test_line_ascii() {
@@ -169,7 +179,7 @@ test_line_is_one_line() {
   running_at "npm test" "npm test" 990
   eq "$(line 1000 | wc -l | tr -d ' ')" "1"
   rm -f "$MARS_ETA_DIR/running"
-  eq "$(line 1000 | wc -l | tr -d ' ')" "1"
+  eq "$(idle_line 1000 | wc -l | tr -d ' ')" "1"
 }
 
 test_line_fits_80_columns() {
@@ -183,7 +193,7 @@ test_line_fits_80_columns() {
 
 test_line_colour_by_default() {
   fresh
-  out=$(MARS_ETA_NOW=1000 LANG=C.UTF-8 run line < /dev/null)
+  out=$(MARS_ETA_NOW=1000 LANG=C.UTF-8 run line --idle < /dev/null)
   case "$out" in *$'\033[38;5;166m'*) ;; *) fail "no rust colour code in [$out]" ;; esac
 }
 
@@ -421,7 +431,7 @@ test_line_shows_own_session() {
   printf '\t100\t3\t160\n' > "$MARS_ETA_DIR/turn"
   printf 'A\t100\t5\t130\n' >> "$MARS_ETA_DIR/turn"
   rm "$MARS_ETA_DIR/running"
-  out=$(printf '{"session_id":"A"}' | MARS_ETA_NOW=1000 NO_COLOR=1 LANG=C.UTF-8 run line)
+  out=$(printf '{"session_id":"A"}' | MARS_ETA_NOW=1000 NO_COLOR=1 LANG=C.UTF-8 run line --idle)
   eq "$out" "● mars  idle  last turn 30s, 5 steps"
 }
 

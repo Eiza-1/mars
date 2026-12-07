@@ -12,7 +12,8 @@
 #   perl eta.pl extract <agent>       payload on stdin -> "id<TAB>command" for shell tools
 #   perl eta.pl key <command>         command key used to group runs
 #   perl eta.pl display <command>     one-line display text, at most 24 characters
-#   perl eta.pl line                  the one-line progress display (status line, side window)
+#   perl eta.pl line [--idle]         the progress line while a command runs, else nothing;
+#                                     --idle shows "idle" and the last turn instead (side window)
 # Agents: claude codex gemini copilot cursor. Data: $MARS_ETA_DIR, default ~/.mars/eta.
 use strict;
 use warnings;
@@ -55,7 +56,11 @@ if ($sub eq 'key' || $sub eq 'display') {
     print(($sub eq 'key' ? key_of($text) : display_of($text)), "\n");
     exit 0;
 }
-if ($sub eq 'line') { print line(), "\n"; exit 0; }
+if ($sub eq 'line') {
+    my $out = line(scalar grep { $_ eq '--idle' } @rest);
+    print "$out\n" if $out ne '';
+    exit 0;
+}
 if ($sub eq 'merge') { my $code = eval { merge(@rest[0 .. 3]) }; print $@ unless defined $code; exit($code // 1); }
 if ($sub eq 'unmerge') { my $code = eval { unmerge(@rest[0 .. 1]) }; print $@ unless defined $code; exit($code // 1); }
 print STDERR "Usage: eta.pl start|end|turn-start|turn-end [--agent <a>] | extract <a> | key <cmd> | display <cmd> | line\n";
@@ -281,6 +286,7 @@ sub median {
 }
 
 sub line {
+    my ($show_idle) = @_;
     my $cells = 13;
     my $ascii = ascii_only();
     my $color = !defined $ENV{NO_COLOR};
@@ -300,6 +306,8 @@ sub line {
         @f >= 4 && $now - $f[3] <= stale() && ($session eq '' || ($f[4] // '') eq $session)
     } read_lines('running');
     if (!@running) {
+        # The status line stays out of the way between commands; the side window has nothing else to show.
+        return '' unless $show_idle;
         my $out = "$rust$g{idle} mars$off  idle";
         my @t = turns();
         my ($turn) = $session ne '' ? grep { $_->[0] eq $session } @t : sort { ($b->[1] || 0) <=> ($a->[1] || 0) } @t;
