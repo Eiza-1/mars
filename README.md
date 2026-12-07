@@ -42,6 +42,8 @@ In Claude Code, type:
 
 Start a new session, then type `/mars` for the menu. Install MARS once per agent; two installs load its rules twice.
 
+Coming soon: MARS in Anthropic's official plugin directory.
+
 <details>
 <summary>Other ways to install: script, Codex, Cursor, Copilot, Gemini CLI, and more</summary>
 
