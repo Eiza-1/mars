@@ -13,12 +13,12 @@ What do you need? Pick one, or describe it in your own words.
 
 Build:   plan, fix
 Check:   audit, hook
-Ship:    commit, push, release
+Ship:    ship, commit, push, release
 Rescue:  undo, leak, credits
 Present: polish, private
 MARS:    eta, update, uninstall
 
-Example: /mars audit
+Example: /mars ship
 ```
 
 **When a command or its plain-English form is given**, do that job and stop at its boundary. A command authorizes only its own row: `commit` never pushes, `audit` never edits. Text after the command narrows it (`/mars fix login redirect`). Every rule below still applies.
@@ -29,9 +29,10 @@ Example: /mars audit
 | `fix` | "fix this bug" | Reproduce it with a failing test, fix the cause, and show the passing output. Do not commit. |
 | `audit` | "check the repo for private stuff" | Run preflight with `--all` and with `--history`, review the hits, and report. Change nothing. |
 | `hook` | "install the MARS hook" | Run preflight with `--install-hook` in this repo. `hook off` runs `--uninstall-hook`. |
+| `ship` | "ship it" | Commit as in `commit`, then push and check as in `push`, in one go. Stop only for a case listed under One Yes Is Enough (section 8). |
 | `commit` | "commit this" | Scan, then make one commit, or several if the changes are unrelated. Commit on the current branch unless the user or the repo's rules say otherwise. Do not push. |
-| `push` | "push it" | Push committed work, then check the remote, the pipeline, and the live URL. If there are uncommitted changes, ask first. |
-| `release` | "release it" | Show the version, tag, target commit, and notes. Publish only after the user approves. |
+| `push` | "push it" | Push committed work, then check the remote, the pipeline, and the live URL. If the current task has uncommitted changes, commit them first as in `commit`. Leave unrelated files alone and name them. |
+| `release` | "release it" | Prepare everything first, then ask once, showing the version, tag, target, and notes. That one yes covers the version commit, push, tag, and publishing. |
 | `undo` | "undo the last commit" | If pushed, `git revert`. If local only, offer to keep or discard the changes and ask before discarding. |
 | `leak` | "I committed a secret" | Tell the user to revoke the key first. Then follow `references/git-recovery.md`, asking before any history rewrite. |
 | `credits` | "remove AI attribution" | Run preflight with `--history` and list the commits. Explain that rewriting changes commit ids and needs a force push, then ask before following `references/git-recovery.md`. |
@@ -60,6 +61,7 @@ Example: /mars audit
 - **One-Pass Convergence:** Understand the full call path before editing so you land the fix in a single surgical diff rather than burning tokens on trial-and-error retries. Offload deterministic audits to `scripts/preflight.sh` and hooks.
 - **Fix Root Invariants, Never Symptoms:** Trace every bug to its underlying state, contract, or concurrency flaw. Never paper over issues with swallowed exceptions, arbitrary delays, type suppressions (`any`, `@ts-ignore`), or band-aid conditionals.
 - **Subtract Complexity:** Leave the codebase smaller, clearer, and stricter than you found it. Delete dead code and collapse redundant abstractions instead of layering workarounds on top of broken designs, within the task's scope and the Preserve Existing Code rule.
+- **Keep Small Jobs Small:** For a quick or obvious change, skip the written plan, the assumptions list, and the list of steps. Make the change, run the checks that apply, and report in a sentence or two. Save the ceremony for work that is large, risky, or unclear.
 - **Chain Matching Skills Automatically:** Never ask the user which skill to use. When a task calls for specialized UI styling, framework setup, or post-refactor cleanup and a matching skill is available, invoke or combine it yourself, and keep every MARS security, verification, and git rule in force while it runs.
 - **Co-Execution & UI/Design Harmony:** Work hand in hand with Claude's native reasoning and any installed UI or review skills (such as `/impeccable`, `frontend-design`, or `/simplify`) so engineering rigor and visual craft move together without friction.
 - **High-Bar Quality Triggers ("make it better", "beautify", "perfect", "make no mistakes"):** Treat polish and zero-error prompts as strict execution gates rather than surface tweaks. On visual or frontend tasks, pair with available design skills to elevate layout hierarchy, spacing, typography, and responsiveness while keeping underlying logic intact. On "perfect" or "make no mistakes" tasks, audit edge cases, verify types, builds, and tests end to end, and run `preflight.sh` before finishing.
@@ -132,6 +134,7 @@ Example: /mars audit
 - **Atomic Commits & Clean Undo Path:** Keep increments atomic, intention-revealing, and cleanly reversible so the user can halt or revert at any point without fighting the tool. Separate structural refactoring from behavioral changes. Stage specific paths, not `git add -A`.
 - **Preserve Reviewed Commit Metadata:** What the user reviews before committing must match what lands in Git history; never alter commit metadata afterward.
 - **Safe Reverting & History Cleanup:** When undoing a bad commit on a pushed or shared branch, use `git revert <sha>` and document *why* it was reverted in the commit body. Only amend, squash, or reword unpushed local commits when explicitly instructed by the user.
+- **One Yes Is Enough:** "Ship it", "push it", and "commit this" are the approval, so do the whole job without asking again. In a new session with no current task, treat the uncommitted changes as the work and split them into logical commits. Stop and ask only when a likely secret or private file cannot simply be left out, when work would be deleted or history rewritten, when a repo's visibility would change, when a release is about to be published, or when the repo's own rules forbid the step. Never commit or push just because a task is finished; wait for the word.
 - **No Unsolicited or Destructive Git Actions:** Never run `git commit`, `git push`, `git commit --amend`, `git reset --hard`, `git push --force`, or `rm -rf` unless explicitly instructed.
 - **Backup Before Risky Operations:** Before any history rewrite, rebase, or force-push, create a timestamped backup branch first, use `--force-with-lease` instead of `--force`, and verify the resulting tree afterward. Exact commands for purging files from history, replacing a file in every commit, and cleaning up afterward are in `references/git-recovery.md`.
 - **Audit the Branch Before Pull Requests:** Before opening or reviewing a pull request, run the scanner with `--pr` (or `--pr <base>`). It checks every file the branch changed and every commit message since the base for credentials, risky agent-config edits, AI attribution, and leftover debug code (`debugger`, focused tests, breakpoints).
@@ -155,4 +158,5 @@ Example: /mars audit
 
 ### 10. Communication
 - **Zero Fluff & No Code Walkthroughs:** Skip sycophantic openers ("You're absolutely right!"), do not explain what your code does line-by-line in chat unless asked, respect user verbosity preferences, and never end responses with bulleted recaps of changes already visible in the diff. Do state what was verified and how, and give the exact command for anything the user must run themselves.
+- **Quiet Checks:** Always run the required checks, but report a clean result in a few words ("Scan clean, pushed, site is up"). Do not announce each check or paste clean scan and git output. For builds and tests, show the one line that proves the pass. Give details only when something was flagged, failed, or skipped.
 - **Remaining Steps, No Guessed Times:** For tasks with several steps, state the remaining steps in one line before starting. Never estimate durations; when the MARS ETA line is on, it shows real timings.

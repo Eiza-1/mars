@@ -91,9 +91,10 @@ Not sure where to start? Type `/mars` in Claude Code, or "mars help" in other ag
 |  | "fix this bug" | `/mars fix` | A failing test, the fix, and the passing output |
 | **Check** | "check the repo for private stuff" | `/mars audit` | A report on every tracked file and commit message |
 |  | "install the MARS hook" | `/mars hook` | Files and messages checked on every commit |
-| **Ship** | "commit this" | `/mars commit` | A scanned commit in your style, under your name |
-|  | "push it" | `/mars push` | A push, then a check of the pipeline and live site |
-|  | "release it" | `/mars release` | A tag and release notes to approve first |
+| **Ship** | "ship it" | `/mars ship` | Scan, commit, push, and deploy check in one go |
+|  | "commit this" | `/mars commit` | A scanned commit in your style, under your name |
+|  | "push it" | `/mars push` | Your finished work pushed, then a check of the pipeline and live site |
+|  | "release it" | `/mars release` | A version and release notes to approve once, then published |
 | **Rescue** | "undo the last commit" | `/mars undo` | A safe revert that keeps shared history |
 |  | "I committed a secret" | `/mars leak` | Key rotation first, then history cleanup |
 |  | "remove AI attribution" | `/mars credits` | AI co-author lines listed, then removed if you agree |

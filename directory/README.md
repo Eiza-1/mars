@@ -11,9 +11,10 @@ Type `/mars` for a menu, or say what you need:
 | "plan this first" | A written plan before any edits |
 | "fix this bug" | A failing test, the fix, and the passing output |
 | "check the repo for private stuff" | A report on tracked files and commit messages |
+| "ship it" | Checks, commit, push, and deploy check in one go |
 | "commit this" | A checked commit in your style, under your name |
-| "push it" | A push, then a check of the pipeline and live site |
-| "release it" | A tag and release notes to approve first |
+| "push it" | Your finished work pushed, then a check of the pipeline and live site |
+| "release it" | A version and release notes to approve once, then published |
 | "undo the last commit" | A safe revert that keeps shared history |
 | "I committed a secret" | Key rotation first, then history cleanup |
 | "remove AI attribution" | AI co-author lines listed, then removed if you agree |
