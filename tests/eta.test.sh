@@ -39,22 +39,29 @@ test_key_rules() {
   eq "$(eta_key 'pnpm exec vitest run')" "pnpm exec vitest"
 }
 
-test_display_flattens() {
-  eq "$(eta_display $'echo "a\tb"\necho c')" 'echo "a b"'
-  eq "$(eta_display 'npm run build:production -- --verbose --stats')" "npm run build:production"
+test_key_skips_setup() {
+  eq "$(eta_key 'cd ~/app; npm test')" "npm test"
+  eq "$(eta_key 'set -e; FOO=1; git -C app push origin main')" "git push"
+  eq "$(eta_key 'npm test && git push | tail -2')" "npm test + git push"
+  eq "$(eta_key $'python - <<\'E\'\nprint(1)\nE')" ""
 }
 
-test_display_shows_the_command_only() {
-  eq "$(eta_display $'git commit -q -F - <<\'EOF\'\nFix the login redirect\nEOF')" "git commit -q -F -"
-  eq "$(eta_display 'npm test 2>&1 | tail -n 30')" "npm test"
-  eq "$(eta_display 'cd app && FOO=1 npm run build')" "npm run build"
-  eq "$(eta_display 'npm test; echo done')" "npm test"
+test_display_names_the_operation() {
+  eq "$(eta_display 'npm test 2>&1 | tail -n 30')" "Running tests"
+  eq "$(eta_display 'cd app && FOO=1 npm run build')" "Building the project"
+  eq "$(eta_display $'git commit -q -F - <<\'EOF\'\nRun npm test; git push\nEOF')" "Committing changes"
+  eq "$(eta_display 'cd ~/x; git push origin next')" "Pushing to the remote"
+  eq "$(eta_display 'npm ci')" "Installing packages"
+  eq "$(eta_display 'bash "/a b/scripts/preflight.sh" --all')" "Scanning for secrets"
+  eq "$(eta_display 'grep -rn "npm test; git push" src')" "Searching the code"
+  eq "$(eta_display '"C:/Program Files/Tool/tool.exe" --token=abc')" "Running tool"
 }
 
-test_display_cuts_at_a_word() {
-  eq "$(eta_display 'pytest tests/integration/test_payments.py -q')" "pytest"
-  eq "$(eta_display 'docker compose up --build --detach')" "docker compose up"
-  eq "$(eta_display './node_modules/.bin/some-very-long-tool-name')" "./node_modules/.bin/some"
+test_display_uses_the_description() {
+  eq "$(eta_display 'python x.py' 'Resize the hero images')" "Resize the hero images"
+  eq "$(eta_display 'python x.py' 'Read invoice logic, then run the suite')" "Read invoice logic"
+  eq "$(eta_display 'python x.py' 'Compare the generated files with the saved copies')" "Compare the generated files"
+  eq "$(eta_display 'npm test' 'Check that everything still works')" "Running tests"
 }
 
 test_each_agent_records_history() {
@@ -219,6 +226,7 @@ claude_home() {
   CLAUDE_CONFIG_DIR=$(mktemp -d)
   export CLAUDE_CONFIG_DIR
   SETTINGS="$CLAUDE_CONFIG_DIR/settings.json"
+  export MARS_ETA_CLAUDE_VERSION=2.1.300
 }
 
 # json PATH: print a value from settings.json, e.g. json '$d->{statusLine}{command}'
@@ -230,7 +238,7 @@ test_on_fresh_settings() {
   claude_home
   out=$(run on 2>&1); code=$?
   eq "$code" "0"
-  eq "$(mars_hooks)" "PostToolUse:*,PostToolUseFailure:Bash|PowerShell,PreToolUse:Bash|PowerShell,Stop:,UserPromptSubmit:"
+  eq "$(mars_hooks)" "PostToolUse:*,PostToolUseFailure:*,PreToolUse:*,Stop:,UserPromptSubmit:"
   case "$(json '$d->{statusLine}{command}')" in *eta.pl*line) ;; *) fail "statusLine not set" ;; esac
   eq "$(json '$d->{statusLine}{refreshInterval}')" "1"
   [ -f "$MARS_ETA_DIR/eta.pl" ] && [ -f "$MARS_ETA_DIR/eta.sh" ] || fail "scripts not copied"
@@ -252,7 +260,7 @@ test_on_existing_statusline() {
   out=$(run on 2>&1)
   eq "$(json '$d->{statusLine}{command}')" "my-line.sh"
   case "$out" in *'eta.pl" line'*) ;; *) fail "no hint to add the line: $out" ;; esac
-  eq "$(mars_hooks)" "PostToolUse:*,PostToolUseFailure:Bash|PowerShell,PreToolUse:Bash|PowerShell,Stop:,UserPromptSubmit:"
+  eq "$(mars_hooks)" "PostToolUse:*,PostToolUseFailure:*,PreToolUse:*,Stop:,UserPromptSubmit:"
 }
 
 test_on_twice_adds_nothing() {
@@ -428,7 +436,9 @@ test_start_prunes_stale() {
 test_background_command_not_timed() {
   fresh
   claude_payload PreToolUse Bash t1 S ',"run_in_background":true' | MARS_ETA_NOW=0 run start --agent claude
+  claude_payload PostToolUse Bash t1 S ',"run_in_background":true' | MARS_ETA_NOW=1 run end --agent claude
   eq "$(file running)" ""
+  eq "$(file history)" ""
 }
 
 test_powershell_tool_timed() {
@@ -474,6 +484,110 @@ test_hooks_use_absolute_perl() {
   run on > /dev/null
   cmd=$(json '$d->{hooks}{PreToolUse}[0]{hooks}[0]{command}')
   case "$cmd" in '"/'*|'"'[A-Za-z]:/*) ;; *) fail "perl is not an absolute path: $cmd" ;; esac
+}
+
+# ---------- Always on, never in the agent's way ----------
+
+tool() {  # tool NOW start|end TOOL ID [tool_input json] [extra top-level json]
+  printf '{"session_id":"S","tool_name":"%s","tool_use_id":"%s","tool_input":%s%s}' "$3" "$4" "${5:-{\}}" "${6:-}" \
+    | MARS_ETA_NOW=$1 run "$2" --agent claude
+}
+session_line() { printf '{"session_id":"S"}' | MARS_ETA_NOW=$1 NO_COLOR=1 LANG=C.UTF-8 LC_ALL= LC_CTYPE= run line; }
+turn() { printf '{"session_id":"S"}' | MARS_ETA_NOW=$1 run "$2"; }
+
+test_line_covers_the_whole_turn() {
+  fresh
+  turn 1000 turn-start
+  eq "$(session_line 1004)" "◐ mars  Thinking  turn 0:04, 0 steps"
+  tool 1005 start Read r1 '{"file_path":"C:\\app\\src\\cart.ts"}'
+  eq "$(session_line 1008)" "◐ mars  Reading cart.ts  0:03  turn 0:08, 0 steps"
+  tool 1009 end Read r1 '{"file_path":"C:\\app\\src\\cart.ts"}'
+  eq "$(session_line 1012)" "◐ mars  Thinking  turn 0:12, 1 step"
+  eq "$(file history)" ""
+  turn 1020 turn-end
+  eq "$(session_line 1030)" "● mars  last turn 20s, 1 step"
+  eq "$(session_line 1081)" ""
+}
+
+test_tool_labels() {
+  while IFS='|' read -r name input want; do
+    fresh
+    tool 1000 start "$name" x "$input"
+    case "$(session_line 1000)" in *"mars  $want  "*) ;; *) fail "$name: $(session_line 1000)" ;; esac
+  done <<'L'
+Edit|{"file_path":"/a/b.css"}|Editing b.css
+Grep|{"pattern":"x"}|Searching the code
+WebSearch|{"query":"x"}|Searching the web
+AskUserQuestion|{}|Waiting for your answer
+Agent|{"prompt":"x"}|Running a helper agent
+mcp__claude_ai_Google_Calendar__list_events|{}|Using Google Calendar
+L
+}
+
+test_untimed_script_has_no_estimate() {
+  fresh
+  turn 1000 turn-start
+  tool 1000 start Bash b1 '{"command":"python -c 1","description":"Resize the images"}'
+  eq "$(session_line 1005)" "◓ mars  Resize the images  0:05  turn 0:05, 0 steps"
+  tool 1006 end Bash b1 '{"command":"python -c 1","description":"Resize the images"}'
+  eq "$(file history)" ""
+}
+
+test_work_after_a_turn_reopens_it() {
+  fresh
+  turn 1000 turn-start
+  turn 1010 turn-end
+  tool 1100 start Read r1 '{"file_path":"/a"}' ',"agent_id":"helper"'
+  tool 1101 end Read r1 '{"file_path":"/a"}' ',"agent_id":"helper"'
+  eq "$(session_line 1102)" ""
+  tool 1200 start Read r2 '{"file_path":"/a"}'
+  tool 1201 end Read r2 '{"file_path":"/a"}'
+  eq "$(session_line 1204)" "◐ mars  Thinking  turn 0:04, 1 step"
+}
+
+test_parallel_hooks_lose_nothing() {
+  fresh
+  for i in 1 2 3 4 5 6 7 8 9 10 11 12; do tool 1000 start Bash "p$i" '{"command":"npm test"}' & done
+  wait
+  eq "$(wc -l < "$MARS_ETA_DIR/running" | tr -d ' ')" "12"
+}
+
+test_missing_script_never_blocks() {
+  claude_home
+  run on > /dev/null
+  rm "$MARS_ETA_DIR/eta.pl"
+  while IFS= read -r cmd; do
+    out=$(bash -c "$cmd" < /dev/null 2>&1); eq "$?" "0"; eq "$out" ""
+  done <<L
+$(json 'join "\n", $d->{statusLine}{command}, map { map { map { $_->{command} } @{$_->{hooks}} } @$_ } values %{$d->{hooks}}')
+L
+}
+
+test_installed_hooks_print_nothing() {
+  claude_home
+  run on > /dev/null
+  while IFS= read -r cmd; do
+    out=$(printf '{"session_id":"S","tool_name":"Bash","tool_use_id":"a","tool_input":{"command":"npm test"}}' | bash -c "$cmd" 2>&1)
+    eq "$?" "0"; eq "$out" ""
+  done <<L
+$(json 'join "\n", map { map { map { $_->{command} } @{$_->{hooks}} } @$_ } values %{$d->{hooks}}')
+L
+  [ -s "$MARS_ETA_DIR/turn" ] || fail "installed hooks did not record anything"
+}
+
+test_interrupt_hook_needs_a_version_that_knows_it() {
+  claude_home
+  run on > /dev/null
+  case "$(mars_hooks)" in *Interrupt*) fail "added for an old version" ;; esac
+  MARS_ETA_CLAUDE_VERSION="2.1.335 (Claude Code)" run on > /dev/null
+  case "$(mars_hooks)" in Interrupt:,*StopFailure:*) ;; *) fail "missing: $(mars_hooks)" ;; esac
+}
+
+test_on_refreshes_an_older_status_line() {
+  claude_home
+  printf '%s' '{"statusLine":{"type":"command","command":"\"perl\" \"/old/eta.pl\" line"}}' > "$SETTINGS"
+  run on > /dev/null
+  case "$(json '$d->{statusLine}{command}')" in */old/*) fail "kept the old command" ;; esac
 }
 
 # ---------- runner ----------

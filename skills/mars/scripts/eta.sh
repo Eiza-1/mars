@@ -2,9 +2,9 @@
 # MARS ETA: a token-free progress line with estimates learned from your own past runs.
 # Recording runs in eta.pl, which installed hooks call directly; these subcommands pass through
 # to it for anyone calling eta.sh by hand. They print nothing and always exit 0.
-#   eta.sh start|end --agent <a>    a shell command is about to run / a tool call finished
+#   eta.sh start|end --agent <a>    a tool call is about to run / finished
 #   eta.sh turn-start|turn-end      the user sent a prompt / the agent finished (Claude Code)
-#   eta.sh line [--idle]            print the progress line once; nothing between commands unless --idle
+#   eta.sh line [--idle]            print the progress line once; nothing when no turn is active unless --idle
 #   eta.sh watch                    keep the line updating in this terminal (other agents)
 # Agents: claude codex gemini copilot cursor. Data lives in $MARS_ETA_DIR (default ~/.mars/eta).
 
@@ -12,7 +12,7 @@ ETA_HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 ETA_PL="$ETA_HERE/eta.pl"
 
 eta_key() { perl "$ETA_PL" key "$1"; }
-eta_display() { perl "$ETA_PL" display "$1"; }
+eta_display() { perl "$ETA_PL" display "$@"; }
 
 # Redraw the line in place once a second; Ctrl+C restores the cursor and ends cleanly.
 eta_watch() {
@@ -63,6 +63,7 @@ eta_on() {
   cp "$ETA_PL" "$dir/eta.pl" && cp "$ETA_HERE/eta.sh" "$dir/eta.sh" || return 1
   pl=$(eta_portable_path "$dir/eta.pl")
   perl_bin=$(eta_portable_path "$(command -v perl)")
+  [ "$agent" = claude ] && export MARS_ETA_CLAUDE_VERSION="${MARS_ETA_CLAUDE_VERSION-$(claude --version 2>/dev/null < /dev/null)}"
   perl "$ETA_PL" merge "$agent" "$file" "$pl" "$perl_bin" || return 1
   echo "MARS ETA is on for $(eta_agent_name "$agent") ($file)."
   case "$agent" in

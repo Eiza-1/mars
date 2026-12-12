@@ -130,13 +130,13 @@ Say "set up MARS in this repo" and the `mars-setup` skill proposes only the chec
 
 ### Progress and ETA
 
-Say "show progress and ETA" (`/mars eta` in Claude Code) to see what your agent is running and when it should finish:
+Say "show progress and ETA" (`/mars eta` in Claude Code) to see what your agent is doing and when a command should finish:
 
 ```text
-◐ mars  npm test  ·······◉─────  0:42 / ~1:10  landing in ~28s
+◐ mars  Running tests  ·······◉─────  0:42 / ~1:10  landing in ~28s
 ```
 
-Estimates come from how long the same command took on your machine before; a command it has not seen shows elapsed time only. In Claude Code the line appears in the status bar while a command runs and clears when it ends. Codex, Gemini CLI, GitHub Copilot CLI, and Cursor have no status bar for it, so their timings show in a small window you open next to the agent with `eta.sh watch`. It runs from the agents' hooks, uses no tokens, and keeps its timings in `~/.mars/eta` on your machine. Say "mars eta off" to remove it.
+Estimates come from how long the same kind of command took on your machine before; one it has not seen shows elapsed time only. The line names the operation and never prints the raw command. In Claude Code it stays in the status bar for the whole turn, with the time and steps so far, then shows the finished turn for a minute and clears. Codex, Gemini CLI, GitHub Copilot CLI, and Cursor have no status bar for it, so their timings show in a small window you open next to the agent with `eta.sh watch`. It runs from the agents' hooks, uses no tokens, and keeps its timings in `~/.mars/eta` on your machine. Say "mars eta off" to remove it.
 
 ## How it works
 

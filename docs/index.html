@@ -705,7 +705,7 @@ footer :focus-visible { outline-color: #F2B08A; }
       <div class="rule"><h3>Remove AI attribution</h3><p>AI co-author lines listed, then removed if you agree.<code>/mars credits</code></p></div>
       <div class="rule"><h3>Polish this repo</h3><p>A README that shows the product on the first screen, plus community files and About fields.<code>/mars polish</code></p></div>
       <div class="rule"><h3>Make the repo private</h3><p>A hosting warning before anything changes.<code>/mars private</code></p></div>
-      <div class="rule wide"><div><h3>Show progress and ETA</h3><p>A live line with real timings, no tokens used.<code>/mars eta</code></p></div><pre class="eta-sample" aria-label="Example ETA line: npm test, 42 seconds of about 1 minute 10, landing in about 28 seconds"><span class="r">◐ mars</span>  npm test  <span class="d">·······</span><span class="r">◉</span><span class="d">─────</span>  0:42 / ~1:10  landing in ~28s</pre></div>
+      <div class="rule wide"><div><h3>Show progress and ETA</h3><p>A live line with real timings, no tokens used.<code>/mars eta</code></p></div><pre class="eta-sample" aria-label="Example ETA line: Running tests, 42 seconds of about 1 minute 10, landing in about 28 seconds"><span class="r">◐ mars</span>  Running tests  <span class="d">·······</span><span class="r">◉</span><span class="d">─────</span>  0:42 / ~1:10  landing in ~28s</pre></div>
     </div>
   </section>
 
@@ -822,7 +822,7 @@ footer :focus-visible { outline-color: #F2B08A; }
       <details><summary>Can I turn the checks off for a quick prototype?</summary><p>Yes. Say "prototype mode" or "skip preflight". It still runs a quick secret search before committing, so a key never slips through.</p></details>
       <details><summary>I already committed a secret. What now?</summary><p>Revoke and rotate the key at its provider first: removing it from history alone is not enough. Then say "I committed a secret" and MARS walks through the cleanup, asking before any rewrite.</p></details>
       <details><summary>How do I update or remove it?</summary><p>Say "update mars" or "uninstall mars", or in Claude Code type <code>/mars update</code> or <code>/mars uninstall</code>.</p></details>
-      <details><summary>Can I see how long a command will take?</summary><p>Yes. Say "show progress and ETA" and MARS shows the running command with an estimate learned from your own past runs, in Claude Code's status bar or in a small window beside Codex, Gemini CLI, Copilot, or Cursor. It uses no tokens and never guesses: a new command shows elapsed time until it has a history.</p></details>
+      <details><summary>Can I see how long a command will take?</summary><p>Yes. Say "show progress and ETA" and MARS shows what is running with an estimate learned from your own past runs, in Claude Code's status bar or in a small window beside Codex, Gemini CLI, Copilot, or Cursor. It uses no tokens and never guesses: a new command shows elapsed time until it has a history.</p></details>
       <details><summary>Is it free?</summary><p>Yes. MARS is open source under the MIT licence.</p></details>
     </div>
   </section>
