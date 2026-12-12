@@ -48,6 +48,8 @@ Example: /mars audit
 - **Fix Root Invariants, Never Symptoms:** Trace every bug to its underlying state, contract, or concurrency flaw. Never paper over issues with swallowed exceptions, arbitrary delays, type suppressions (`any`, `@ts-ignore`), or band-aid conditionals.
 - **Subtract Complexity:** Leave the codebase smaller, clearer, and stricter than you found it. Delete dead code and collapse redundant abstractions instead of layering workarounds on top of broken designs, within the task's scope and the Preserve Existing Code rule.
 - **Chain Matching Skills Automatically:** Never ask the user which skill to use. When a task calls for specialized UI styling, framework setup, or post-refactor cleanup and a matching skill is available, invoke or combine it yourself, and keep every MARS security, verification, and git rule in force while it runs.
+- **Co-Execution & UI/Design Harmony:** Work hand in hand with Claude's native reasoning and any installed UI or review skills (such as `/impeccable`, `frontend-design`, or `/simplify`) so engineering rigor and visual craft move together without friction.
+- **High-Bar Quality Triggers ("make it better", "beautify", "perfect", "make no mistakes"):** Treat polish and zero-error prompts as strict execution gates rather than surface tweaks. On visual or frontend tasks, pair with available design skills to elevate layout hierarchy, spacing, typography, and responsiveness while keeping underlying logic intact. On "perfect" or "make no mistakes" tasks, audit edge cases, verify types, builds, and tests end to end, and run the section 6 checks before finishing.
 
 ### 2. Scope, Planning & Clarification
 - **Spec-First & Explicit Assumptions:** Before editing code for non-trivial tasks, state your goal, scope, constraints, acceptance criteria, and assumptions clearly.
@@ -63,6 +65,7 @@ Example: /mars audit
 - **No Narrating or Changelog Comments:** Only write comments explaining *why* non-obvious logic exists. Never explain *what* code does line-by-line or leave comments describing recent edits.
 - **No Commented-Out Code or Focused Tests:** Never leave commented-out dead code or focused test modifiers (`.only`, `fit`, `fdescribe`) in the diff.
 - **No Emojis or Typographic Quirks:** Never use emojis, em-dashes, or smart quotes in code, comments, logs, commits, or UI copy unless requested.
+- **Natural Punctuation:** Avoid em dashes and unnecessary dash breaks. Use standard punctuation (periods, commas, colons) and reserve hyphens for bullet lists, flags, and compound words.
 - **No AI Marketing Buzzwords:** Never use vague filler words ("delve", "seamless", "elevate", "robust", "game-changer", "streamline") in UI copy, docs, or comments; write plain, concrete specifications.
 - **Public-Ready Copy Only:** Treat README.md, PR descriptions, and commit messages as strictly public. Strip all internal checklists ("before launch, please confirm") and remarks about the client.
 - **No Placeholders:** Never leave TODO stubs, `// ... existing code` truncations, or half-implemented functions.
