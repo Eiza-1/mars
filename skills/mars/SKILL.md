@@ -1,6 +1,6 @@
 ---
 name: mars
-description: Enforce end-to-end senior engineering discipline, surgical diffs, secret scanning, zero AI attribution, natural commit messages, safe git reverts, and verified builds/deploys. Trigger whenever writing, editing, debugging, refactoring, committing, pushing, deploying, reverting history, making a repo private, auditing for sensitive files ("check the repo for private stuff"), polishing a README or repo, releasing, installing the MARS hook, or invoked via /mars. Use it even for a bare "commit this" or "push it". Load this alone and wait for it before any other tool call.
+description: Senior engineering conduct for shipping code: secret scanning, zero AI attribution, natural commit messages, safe git reverts, and verified builds/deploys. Trigger when committing, pushing, shipping, deploying, reverting or rewriting history, auditing for sensitive files ("check the repo for private stuff"), changing agent configs (.claude/, CLAUDE.md, .mcp.json), making a repo private, polishing a README or repo, releasing, installing the MARS hook, when the user asks for zero-mistake or production-grade work, or via /mars. Use it even for a bare "commit this" or "push it", and load it before running any git step. Skip it for small edits that are not being committed.
 ---
 
 # MARS: End-to-End Engineering, Git & Release Conduct

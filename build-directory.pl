@@ -32,9 +32,8 @@ sub swap {
     $skill =~ s/$pattern/$new/;
 }
 
-swap('trigger', qr/polishing a README or repo, releasing, installing the MARS hook, or invoked via \/mars\./,
-    'polishing a README or repo, releasing, or invoked via /mars.');
-swap('scanner claim', qr/surgical diffs, secret scanning, zero/, 'surgical diffs, secret checks, zero');
+swap('trigger', qr/releasing, installing the MARS hook, when/, 'releasing, when');
+swap('scanner claim', qr/shipping code: secret scanning, zero/, 'shipping code: secret checks, zero');
 swap('menu check', qr/^Check:   audit, hook$/m, 'Check:   audit');
 swap('menu self', qr/^MARS:    eta, update, uninstall\n/m, '');
 swap('audit row', qr/Run preflight with `--all` and with `--history`, review the hits, and report\. Change nothing\./,
