@@ -226,7 +226,7 @@ report large "$(printf '%s' "$large" | sed '/^$/d')"
 # 4) Internal-sounding notes in READMEs (public-facing)
 readmes=$(echo "$files" | grep -iE '(^|/)README(\.md)?$')
 if [ -n "$readmes" ]; then
-  report readme-internal "$(grep_files "$remark_re|FIXME|invoice|pricing" $readmes | head -10)"
+  report readme-internal "$(grep_files "$remark_re|FIXME|internal pricing|pricing sheet|rate card|invoice (is )?(due|overdue|unpaid|sent)" $readmes | head -10)"
 fi
 
 # 5) Photos that reveal where they were taken
