@@ -772,8 +772,8 @@ footer :focus-visible { outline-color: #F2B08A; }
   <section class="install" id="install" aria-labelledby="install-title">
     <div class="in">
       <div>
-        <h2 id="install-title">Install MARS in one command</h2>
-        <p class="copytext">Pick your agent and system, copy the line, and start a new session. After that, your agent can update or remove MARS for you.</p>
+        <h2 id="install-title">Install MARS on your agent</h2>
+        <p class="copytext">Pick your agent and a method, copy the lines, and start a new session. After that, your agent can update or remove MARS for you.</p>
         <a class="pill light" href="https://github.com/Eiza-1/mars">View source</a>
       </div>
       <div class="panel-card">
@@ -943,7 +943,22 @@ footer :focus-visible { outline-color: #F2B08A; }
     ];
   }
 
+  function pluginRows() {
+    return [
+      ["Step 1", "type this in Claude Code", "/plugin marketplace add Eiza-1/mars"],
+      ["Step 2", "then this", "/plugin install mars@mars"],
+      ["Update", "type this in Claude Code", "/mars update"],
+      ["Uninstall", "type this in Claude Code", "/mars uninstall"]
+    ];
+  }
+
   function cliRows(id) {
+    if (id === "any") return [
+      ["Install", "asks which of your agents to install for", "npx skills add Eiza-1/mars -g"],
+      ["See what is installed", "lists global skills", "npx skills ls -g"],
+      ["Update", "only if a newer version exists", "npx skills update mars -g"],
+      ["Uninstall", "removes it from every agent", "npx skills remove mars -g -a '*'"]
+    ];
     return [
       ["Install", "for your user", "npx skills add Eiza-1/mars -g -a " + id],
       ["See what is installed", "lists global skills", "npx skills ls -g"],
@@ -962,13 +977,13 @@ footer :focus-visible { outline-color: #F2B08A; }
 
   var installBody = document.getElementById("install-body");
   var installNote = document.getElementById("install-note");
-  var state = { tab: "claude", os: /Win/.test(navigator.platform || navigator.userAgent) ? "ps" : "sh", other: "github-copilot" };
+  var state = { tab: "claude", how: "plugin", os: /Win/.test(navigator.platform || navigator.userAgent) ? "ps" : "sh", other: "any" };
 
   function renderInstall() {
     installBody.textContent = "";
     if (state.tab === "other") {
       var select = el("select", { id: "agent-select" });
-      AGENTS.filter(function (a) { return !a.tab; }).concat(MORE).forEach(function (a) {
+      [{ id: "any", name: "Several agents (it asks)" }].concat(AGENTS.filter(function (a) { return !a.tab; }), MORE).forEach(function (a) {
         var o = el("option", { value: a.id, text: a.name });
         if (a.id === state.other) o.selected = true;
         select.appendChild(o);
@@ -976,17 +991,29 @@ footer :focus-visible { outline-color: #F2B08A; }
       select.addEventListener("change", function () { state.other = select.value; renderInstall(); syncStrip(); });
       installBody.appendChild(el("div", { class: "agent-pick" }, [el("label", { for: "agent-select", text: "Agent" }), select]));
       cliRows(state.other).forEach(function (r) { installBody.appendChild(commandRow(r)); });
-      installNote.textContent = "Uses the open-source skills CLI (needs Node.js). -g installs for your user account; leave it out to install into the current project only.";
+      installNote.textContent = "Uses the open-source skills CLI (needs Node.js 22.20 or later). -g installs for your user account; leave it out to install into the current project only.";
       return;
     }
-    var systems = [["sh", "macOS and Linux"], ["ps", "Windows PowerShell"], ["gitbash", "Windows Git Bash"]];
-    var sub = el("div", { class: "subtabs", role: "group", "aria-label": "Your system" });
-    systems.forEach(function (sys) {
-      var b = el("button", { type: "button", "aria-pressed": String(state.os === sys[0]), text: sys[1] });
-      b.addEventListener("click", function () { state.os = sys[0]; renderInstall(); });
+    var claude = state.tab === "claude";
+    var plugin = claude && state.how === "plugin";
+    var methods = [["sh", "macOS and Linux"], ["ps", "Windows PowerShell"], ["gitbash", "Windows Git Bash"]];
+    if (claude) methods.unshift(["plugin", "Plugin, any system"]);
+    var sub = el("div", { class: "subtabs", role: "group", "aria-label": "Install method" });
+    methods.forEach(function (m) {
+      var on = m[0] === "plugin" ? plugin : !plugin && state.os === m[0];
+      var b = el("button", { type: "button", "aria-pressed": String(on), text: m[1] });
+      b.addEventListener("click", function () {
+        if (m[0] === "plugin") state.how = "plugin"; else { state.how = "script"; state.os = m[0]; }
+        renderInstall();
+      });
       sub.appendChild(b);
     });
     installBody.appendChild(sub);
+    if (plugin) {
+      pluginRows().forEach(function (r) { installBody.appendChild(commandRow(r)); });
+      installNote.textContent = "Uses Claude Code's plugin system and updates through it. Start a new session, then type /mars for the menu. Install MARS one way only; two installs load its rules twice.";
+      return;
+    }
     var os = state.os === "ps" ? "ps" : "sh";
     scriptRows(os, state.tab === "codex").forEach(function (r) { installBody.appendChild(commandRow(r)); });
     installNote.textContent = state.tab === "codex"
