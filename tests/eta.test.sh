@@ -209,7 +209,9 @@ test_line_fits_80_columns() {
   printf 'npm run build:production\t80\n' > "$MARS_ETA_DIR/history"
   running_at "npm run build:production" "npm run build:production" 855
   out=$(line 1000)
-  [ "${#out}" -le 80 ] || fail "line is ${#out} columns: [$out]"
+  # Count characters, not bytes, whatever locale the test shell runs in.
+  cols=$(printf %s "$out" | perl -CS -ne "print length")
+  [ "$cols" -le 80 ] || fail "line is $cols columns: [$out]"
   case "$out" in *"+1:05 past estimate") ;; *) fail "tail cut: [$out]" ;; esac
 }
 
@@ -451,12 +453,12 @@ test_powershell_tool_timed() {
 test_line_shows_own_session() {
   fresh
   printf 't1\tnpm test\tnpm test\t990\tA\nt2\tcargo build\tcargo build\t995\tB\n' > "$MARS_ETA_DIR/running"
-  out=$(printf '{"session_id":"A"}' | MARS_ETA_NOW=1000 NO_COLOR=1 LANG=C.UTF-8 run line)
+  out=$(printf '{"session_id":"A"}' | MARS_ETA_NOW=1000 NO_COLOR=1 LANG=C.UTF-8 LC_ALL= LC_CTYPE= run line)
   case "$out" in *"npm test"*) ;; *) fail "session A sees: $out" ;; esac
   printf '\t100\t3\t160\n' > "$MARS_ETA_DIR/turn"
   printf 'A\t100\t5\t130\n' >> "$MARS_ETA_DIR/turn"
   rm "$MARS_ETA_DIR/running"
-  out=$(printf '{"session_id":"A"}' | MARS_ETA_NOW=1000 NO_COLOR=1 LANG=C.UTF-8 run line --idle)
+  out=$(printf '{"session_id":"A"}' | MARS_ETA_NOW=1000 NO_COLOR=1 LANG=C.UTF-8 LC_ALL= LC_CTYPE= run line --idle)
   eq "$out" "● mars  idle  last turn 30s, 5 steps"
 }
 
